@@ -374,7 +374,7 @@ const FIELDS=[
  ['Projeto',[['den','Denominação','CARENAGEM ISOLADA VOLVO 1642 COM AG10-280 - TANQUE INT 700L POLIET QTA EXTERNO COM BACIA DE CONTENÇÃO SEM ESCOAMENTO DE ÁGUA','','a'],['obs','Observação do selo','ESPUMA-75 DBA-7 METROS','','t'],['proj','Projetista','MÁRIO SERGIO','','t'],['data','Data','NOV/26','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t'],['kva','Potência do grupo',450,'kVA']]],
  ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['H','Altura da carenagem (acima da base)',2000,'mm'],['Hb','Altura da base',200,'mm'],['Wrad','Largura do radiador',1050,'mm']]],
  ['Radiador (colmeia)',[['colW','Largura da colmeia',910,'mm'],['colH','Altura da colmeia',900,'mm'],['colTop','Teto da carenagem → topo da colmeia',513,'mm']]],
- ['Canoa (frente)',[['canC','Comprimento da canoa',1100,'mm'],['angC','Ângulo da canoa (peça 1) – 0 = usar altura',125,'°'],['canH','Altura frontal da canoa (só com ângulo 0)',1400,'mm'],['canAba','Aba de encaixe da canoa',100,'mm']]],
+ ['Canoa (frente)',[['canC','Comprimento da canoa',1100,'mm'],['angC','Inclinação da canoa – peça 1 (sempre abre em 125°; 0 = usar altura)',125,'°'],['canH','Altura frontal da canoa (só com ângulo 0)',1400,'mm'],['canAba','Aba de encaixe da canoa',100,'mm']]],
  ['Laterais e portas',[['batH','Altura dos batentes (sup./inf.)',400,'mm'],['batC','Largura do batente central',400,'mm'],['trasD','Lateral traseira (peça 7)',460,'mm'],['p7f','Fundo da peça 7 (0 = automático)',0,'mm'],['folga','Folga das portas',10,'mm']]],
  ['Traseira e venezianas',[['venTop','Teto → corte da veneziana (ITE 1.1)',120,'mm'],['venH','Altura da veneziana traseira',570,'mm'],['venFolga','Folga inferior da veneziana',10,'mm'],['passo','Passo das aletas',22,'mm'],['venAdQ','Venezianas adicionais – qtd. aletas',36,'pç'],['venAdC','Venezianas adicionais – comprimento',330,'mm']]],
  ['Escapamento (para cima)',[['tampaRad','Topo da tampa do radiador (acima da base)',1600,'mm'],['tuboD','Diâmetro do tubo de escape',150,'mm'],['furo','Furo do escape no teto da canoa',200,'mm']]],
@@ -386,7 +386,7 @@ const FIELDS=[
 const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let P=Object.assign({},DEF,store.get('car.P')||{});
-const migr=o=>{if(o.den1!==undefined&&!o.denM){o.den=[o.den1,o.den2,o.den3,o.den4].filter(Boolean).join(' ');o.denM=1;['den1','den2','den3','den4'].forEach(k=>delete o[k])}return o};P=migr(P);
+const migr=o=>{if(o.den1!==undefined&&!o.denM){o.den=[o.den1,o.den2,o.den3,o.den4].filter(Boolean).join(' ');o.denM=1;['den1','den2','den3','den4'].forEach(k=>delete o[k])}return o};P=migr(P);P.angC=DEF.angC;
 let OFF=new Set(store.get('car.off')||[]);
 let VIEWS=store.get('car.views'); if(VIEWS===null)VIEWS=true;
 let CHAS=store.get('car.chassi'); if(CHAS===null)CHAS=true;
