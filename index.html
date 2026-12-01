@@ -372,12 +372,12 @@ const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#
 /* ---------- campos ---------- */
 const FIELDS=[
  ['Projeto',[['den','Denominação','CARENAGEM ISOLADA VOLVO 1642 COM AG10-280 - TANQUE INT 700L POLIET QTA EXTERNO COM BACIA DE CONTENÇÃO SEM ESCOAMENTO DE ÁGUA','','a'],['obs','Observação do selo','ESPUMA-75 DBA-7 METROS','','t'],['proj','Projetista','MÁRIO SERGIO','','t'],['data','Data','NOV/26','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t'],['kva','Potência do grupo',450,'kVA']]],
- ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['Wcar','Largura da carenagem',1350,'mm'],['H','Altura da carenagem (acima da base)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
+ ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['Wcar','Largura da carenagem',1350,'mm'],['hTampa','Parte inferior da base → tampa do radiador',1818,'mm'],['escPol','Diâmetro do escapamento',6,'pol'],['H','Altura da carenagem acima da base (só se o campo da tampa for 0)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
  ['Radiador',[['colW','Largura da colmeia',910,'mm'],['colH','Altura da colmeia',900,'mm'],['colTop','Teto da carenagem → topo da colmeia',513,'mm']]],
  ['Canoa (frente)',[['canC','Comprimento da canoa',1100,'mm'],['angC','Inclinação da canoa – peça 1 (sempre abre em 125°; 0 = usar altura)',125,'°'],['canH','Altura frontal da canoa (só com ângulo 0)',1400,'mm'],['canAba','Aba de encaixe da canoa',100,'mm']]],
  ['Laterais e portas',[['batH','Altura dos batentes (sup./inf.)',400,'mm'],['batC','Largura do batente central',400,'mm'],['trasD','Lateral traseira (peça 7)',460,'mm'],['p7f','Fundo da peça 7 (0 = automático)',0,'mm'],['folga','Folga das portas',10,'mm']]],
  ['Traseira e venezianas',[['venTop','Teto → corte da veneziana (ITE 1.1)',120,'mm'],['venH','Altura da veneziana traseira',570,'mm'],['venFolga','Folga inferior da veneziana',10,'mm'],['passo','Passo das aletas',22,'mm'],['venAdQ','Venezianas adicionais – qtd. aletas',36,'pç'],['venAdC','Venezianas adicionais – comprimento',330,'mm']]],
- ['Escapamento (para cima)',[['tampaRad','Topo da tampa do radiador (acima da base)',1600,'mm'],['tuboD','Diâmetro do tubo de escape',150,'mm'],['furo','Furo do escape no teto da canoa',200,'mm']]],
+ ['Escapamento (para cima)',[['furo','Furo do escape no teto da canoa',200,'mm']]],
  ['Internos',[['divGerH','Altura da divisória do gerador',800,'mm'],['cabos','Tampa de passagem de cabos',280,'mm']]],
  ['Chapas',[['ch','Chapa da carenagem','#16','','s',['#18','#16','#14','#12']],['chF','Chapa do fundo','#14','','s',['#16','#14','#12','#1/8','#3/16']],['chT','Chapa do teto','#16 diamantado','','t']]],
  ['Base e içamento',[['cartAlt','Altura cartola do alternador (0 = sem cartola)',130,'mm'],['cartMot','Altura cartola do motor',100,'mm'],['travMot','Altura travessa do motor (mín. 40)',50,'mm'],['travAlt','Altura travessa do alternador (mín. 40)',60,'mm'],['mancH','Altura do mancal do alternador',165,'mm'],['peMotH','Altura do pé do motor',85,'mm'],['coxH','Altura do coxim (layout)',65,'mm']]],
@@ -390,8 +390,10 @@ const migr=o=>{if(o.Wrad!==undefined&&o.Wcar===undefined){o.Wcar=+o.Wrad+300;del
 let OFF=new Set(store.get('car.off')||[]);
 let VIEWS=store.get('car.views'); if(VIEWS===null)VIEWS=true;
 let CHAS=store.get('car.chassi'); if(CHAS===null)CHAS=true;
-const n=k=>+P[k]||0;
-const CANH=()=>{const a=n('angC');return a>90&&a<180?Math.round(n('H')-(n('canC')+n('canAba'))*Math.tan((a-90)*Math.PI/180)):n('canH')};
+const n=k=>+String(P[k]).replace(',','.')||0;
+const TUBO=()=>n('escPol')*25.4;
+const HH=()=>n('hTampa')>0?Math.ceil(n('hTampa')+TUBO()+230-n('Hb')):n('H');
+const CANH=()=>{const a=n('angC');return a>90&&a<180?Math.round(HH()-(n('canC')+n('canAba'))*Math.tan((a-90)*Math.PI/180)):n('canH')};
 const f0=v=>Number.isInteger(+v)?String(+v):(+v).toFixed(1).replace('.',',');
 const fm=v=>Math.round(v).toLocaleString('pt-BR');
 
@@ -494,7 +496,7 @@ function skProf(o){let pts=[[0,0]],x=0,y=0;const raw=[];for(const[L,a]of o.segs)
 
 /* ---------- modelo paramétrico ---------- */
 function tab1(kva){if(kva<=100)return['#3/16','#3/16','#1/4'];if(kva<=300)return['#1/4','#3/16','#1/4'];if(kva<=549)return['#5/16','#1/4','#5/16'];if(kva<=650)return['#5/16','#1/4','#3/8'];return['#3/8','#5/16','#3/8']}
-function calc(){const W=n('Wcar'),L=n('L'),H=n('H'),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
+function calc(){const W=n('Wcar'),L=n('L'),H=HH(),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
  lat=n('p7f')>0?n('p7f'):150,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=n('colTop')-3,c3b=H-n('colTop')-n('colH')+3,aletQ=Math.round(n('venH')/n('passo')),T1=n('canAba')+40+vao+n('batC'),T2=vao+n('trasD');
  return{W,L,H,vao,top,drop,incl,ang,lat,ven,v8b,c3t,c3b,aletQ,T1,T2,doorW:vao-n('folga'),doorH:H-2*n('batH')-n('folga'),p2w:(W-n('colW'))/2,t1:tab1(n('kva'))}}
 function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=(w,h,d,r)=>[w+2*(d+r),h+2*(d+r)];
@@ -559,7 +561,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  const yb=Hb,yt=Hb+H,b0=top;
  rect(e,X(b0),Y(0),X(top+L),Y(Hb),V);
  Pl(e,[[X(0),Y(yt-CANH())],[X(0),Y(yt)],[X(top),Y(yt)],[X(top),Y(yb)]],1,V);
- const tx=canC*.3,td=n('tuboD');rect(e,X(tx),Y(yt),X(tx+td),Y(yt+150),V);Ln(e,X(tx-20),Y(yt+170),X(tx+td+30),Y(yt+230),V);
+ const tx=canC*.3,td=TUBO();rect(e,X(tx),Y(yt),X(tx+td),Y(yt+150),V);Ln(e,X(tx-20),Y(yt+170),X(tx+td+30),Y(yt+230),V);
  rect(e,X(b0),Y(yb),X(top+L),Y(yt),V);
  let x=b0;Ln(e,X(x+40),Y(yb),X(x+40),Y(yt),V);x+=40;
  const zone=(x1,lbl5)=>{rect(e,X(x1),Y(yt-n('batH')),X(x1+D.vao),Y(yt),V);rect(e,X(x1),Y(yb),X(x1+D.vao),Y(yb+n('batH')),V);Tx(e,X(x1+D.vao/2),Y(yt-n('batH')/2),'PEÇA 4',1.8);Tx(e,X(x1+D.vao/2),Y(yb+n('batH')/2),'PEÇA 4',1.8);const fg=n('folga')/2;rect(e,X(x1+fg),Y(yb+n('batH')+fg),X(x1+D.vao-fg),Y(yt-n('batH')-fg),V);Tx(e,X(x1+D.vao/2),Y(yb+H/2)+1.6,'PEÇA 5',2.2);Tx(e,X(x1+D.vao/2),Y(yb+H/2)-1.8,`PORTA ${f0(D.doorW)} x ${f0(D.doorH)}`,1.3,{l:'COTA'})};
@@ -575,7 +577,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  ['PEÇA 2','VÃO PEÇA 4/5','PEÇA 6','VÃO PEÇA 4/5','PEÇA 7'].forEach((t,i)=>{const xs=[b0,b0+40,b0+40+D.vao,b0+40+D.vao+n('batC'),b0+40+2*D.vao+n('batC'),b0+L];if(i==0)return;Tx(e,X((xs[i]+xs[i+1])/2),Y(0)-6.3,t,1.2,{l:'COTA'})})}
  dimH(e,X(b0),X(top+L),Y(0),Y(0)-10,f0(L)+'  (= 40 + '+f0(D.vao)+' + '+f0(n('batC'))+' + '+f0(D.vao)+' + '+f0(n('trasD'))+')');dimH(e,X(b0+40),X(b0+40+D.vao),Y(yb+n('batH')),Y(yb+n('batH'))+3,f0(D.vao),1.5);
  dimV(e,Y(yb+n('batH')),Y(yt-n('batH')),X(b0+40+D.vao),X(b0+40+D.vao)-3,f0(H-2*n('batH')),1.5);
- Tx(e,X(tx)-1,Y(yt)+1.5,'ESCAPE Ø'+f0(td),1.3,{a:'r'});
+ Tx(e,X(tx)-1,Y(yt)+1.5,'ESCAPE Ø'+String(n('escPol')).replace('.',',')+'"',1.3,{a:'r'});
  if(CANH()>H||CANH()<=0)Pl(e,[[X(0),Y(yt-CANH())],[X(0),Y(yt)],[X(top),Y(yt)],[X(top),Y(yb)]],1,'ERRO');
  if(D.vao<=0||D.doorH<=0){rect(e,X(b0+40),Y(yb),X(top+L-n('trasD')),Y(yt),'ERRO');Tx(e,X(b0+L/2),Y(yb)+2,'PEÇAS SOBREPOSTAS',1.6,{l:'ERRO'})}
  Tx(e,ox,Y(yt)+14,`VISTA LATERAL  –  ESC 1:${s}`,2.2,{a:'l'});
@@ -651,8 +653,8 @@ function checksOf(D){const C=[...montagem(D)];const colA=n('colW')*n('colH')/1e6
  C.push({ok:aS>=minA,t:`Área de aspiração: traseira ${aT.toFixed(3)} m² + adicionais ${aAd.toFixed(3)} m² = <b>${aS.toFixed(3)} m²</b>. Mínimo (1,30 × colmeia ${colA.toFixed(3)} m²) = ${minA.toFixed(3)} m².`,short:`Aspiração ${aS.toFixed(3)} m2 (mín. ${minA.toFixed(3)} m2 = 1,30 x colmeia ${colA.toFixed(3)} m2)`});
  C.push({ok:true,t:`Largura da carenagem <b>${f0(D.W)} mm</b>. Pela ITE 5.1 (carenagem = radiador + 2 × 150) cabe radiador de até <b>${f0(D.W-300)} mm</b>. Laterais traseiras ${f0(D.lat)} mm, veneziana central ${f0(D.ven)} mm.`,short:`Largura ${f0(D.W)} - radiador ate ${f0(D.W-300)} (ITE 5.1)`});
  C.push({ok:n('venTop')==120,t:`Corte da veneziana a <b>${f0(n('venTop'))} mm</b> do teto (ITE 1.1 pede 120 mm).`,short:`Veneziana a ${f0(n('venTop'))} mm do teto (ITE: 120)`});
- const pipeBot=n('tampaRad')+170,pipeTop=pipeBot+n('tuboD'),roof=n('Hb')+D.H,folgaT=roof-pipeTop;
- C.push({ok:folgaT>=60,t:`Escapamento: base do tubo a ${f0(pipeBot)} mm (tampa + 170), topo a ${f0(pipeTop)} mm; teto a ${f0(roof)} mm → folga <b>${f0(folgaT)} mm</b> (ITE 5.3 pede 60 mm).`,short:`Escape: folga topo do tubo ao teto ${f0(folgaT)} mm (ITE: 60)`});
+ const pipeBot=n('hTampa')+170,pipeTop=pipeBot+TUBO(),roof=n('Hb')+D.H,folgaT=roof-pipeTop;
+ if(n('hTampa')>0)C.push({ok:folgaT>=60,t:`Escapamento ${String(n('escPol')).replace('.',',')}" (${f0(TUBO())} mm): base do tubo a ${f0(pipeBot)} mm (tampa + 170), topo a ${f0(pipeTop)} mm; teto a ${f0(roof)} mm (da parte inferior da base) → folga <b>${f0(folgaT)} mm</b> (ITE 5.3 pede 60 mm).`,short:`Escape: folga topo do tubo ao teto ${f0(folgaT)} mm (ITE: 60)`});
  C.push({ok:n('travMot')>=40&&n('travAlt')>=40,t:`Travessas motor/alternador: altura ${f0(n('travMot'))} / ${f0(n('travAlt'))} mm (mín. 40). Chapa pela Tabela 1 para ${f0(n('kva'))} kVA: <b>${D.t1[0]}</b>; ganchos vertical ${D.t1[1]}, horizontal ${D.t1[2]}.`,short:`Tabela 1 (${f0(n('kva'))} kVA): travessas ${D.t1[0]}, gancho V ${D.t1[1]}, H ${D.t1[2]}`});
  if(n('kva')>800)C.push({ok:false,t:'Acima de 800 kVA a ITE-002 não cobre: definir com a Engenharia.',short:'Acima de 800 kVA: definir com a Engenharia'});
  
@@ -673,7 +675,7 @@ function build(){const{D,A}=parts();KS=Math.min(30/Math.max(D.H,D.T1,D.top,1),34
 /* ---------- UI: formulário ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderForm(){$('#form').innerHTML=FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f"><span>${lab}</span><span class="w">${t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Carenagem'?'<div class="derived" id="der"></div>':g=='Radiador'?'<div class="derived" id="derR"></div>':''}</fieldset>`).join('')}
-function renderData(){const D=M.D;$('#derR').innerHTML=`<span>Peça 2 = (${fm(D.W)} − ${fm(n('colW'))}) ÷ 2 = <b>${fm(D.p2w)} × ${fm(D.H)} mm</b></span><span>Peça 3A = ${fm(n('colTop'))} − 3 = <b>${fm(n('colW'))} × ${fm(D.c3t)} mm</b></span><span>Peça 3B = ${fm(D.H)} − ${fm(n('colTop'))} − ${fm(n('colH'))} + 3 = <b>${fm(n('colW'))} × ${fm(D.c3b)} mm</b></span>`;$('#der').innerHTML=`<span>Largura da carenagem <b>${fm(D.W)} mm</b></span><span>Vão das portas <b>${fm(D.vao)} mm</b></span><span>Comprimento total c/ canoa <b>${fm(D.L+n('canC')+n('canAba'))} mm</b></span><span>Altura frontal da canoa <b>${fm(CANH())} mm</b>${n('angC')>90&&n('angC')<180?' (pelo ângulo)':''}</span><span>Inclinação da canoa <b>${D.incl.toFixed(1).replace('.',',')} mm a ${Math.round(D.ang)}°</b></span>`;
+function renderData(){const D=M.D;$('#derR').innerHTML=`<span>Peça 2 = (${fm(D.W)} − ${fm(n('colW'))}) ÷ 2 = <b>${fm(D.p2w)} × ${fm(D.H)} mm</b></span><span>Peça 3A = ${fm(n('colTop'))} − 3 = <b>${fm(n('colW'))} × ${fm(D.c3t)} mm</b></span><span>Peça 3B = ${fm(D.H)} − ${fm(n('colTop'))} − ${fm(n('colH'))} + 3 = <b>${fm(n('colW'))} × ${fm(D.c3b)} mm</b></span>`;$('#der').innerHTML=`<span>Altura da carenagem <b>${fm(D.H)} mm</b>${n('hTampa')>0?` = ${fm(n('hTampa'))} + ${String(n('escPol')).replace('.',',')}" (${f0(TUBO())}) + 230 − base ${fm(n('Hb'))}`:' (digitada)'}</span><span>Largura da carenagem <b>${fm(D.W)} mm</b></span><span>Vão das portas <b>${fm(D.vao)} mm</b></span><span>Comprimento total c/ canoa <b>${fm(D.L+n('canC')+n('canAba'))} mm</b></span><span>Altura frontal da canoa <b>${fm(CANH())} mm</b>${n('angC')>90&&n('angC')<180?' (pelo ângulo)':''}</span><span>Inclinação da canoa <b>${D.incl.toFixed(1).replace('.',',')} mm a ${Math.round(D.ang)}°</b></span>`;
  $('#checks').innerHTML=M.C.map(c=>`<li class="${c.ok===null?'inf':c.ok?'ok':'bad'}"><i>${c.ok===null?'i':c.ok?'✓':'!'}</i><span>${c.t}</span></li>`).join('');
  let g='',h='',kg=0;M.A.forEach(p=>{if(p.g!=g){g=p.g;h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`}if(p.kg)kg+=p.kg;
   h+=`<tr><td>${esc(p.pc)}</td><td>${esc(p.nm)}</td><td class="n">${p.q}</td><td>${esc(p.dim)}</td><td>${esc(p.mat)}</td><td class="n">${p.bl?fm(p.bl[0])+' × '+fm(p.bl[1]):'—'}</td><td class="n">${p.kg?p.kg.toFixed(1).replace('.',',')+' kg':'—'}</td></tr>`});
