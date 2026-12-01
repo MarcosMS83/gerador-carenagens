@@ -604,6 +604,7 @@ function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt')
  rect(e,X(0),Y(0),X(L),Y(Hb),V);
  [.137,.45,.763].forEach(f=>{const c=L*f;Pl(e,[[X(c-75),Y(0)],[X(c+75),Y(0)],[X(c+45),Y(-100)],[X(c-45),Y(-100)]],1,V);Ln(e,X(c),Y(-112),X(c),Y(-88),'EIXO')});
  rect(e,X(0),Y(Hb),X(35),Y(Hb+H),V);
+ {const dh=Math.min(n('divGerH'),H),x1=n('trasD')-40,yt=Hb+H;rect(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),V);Ln(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),'EIXO');Ln(e,X(x1),Y(yt),X(x1+40),Y(yt-dh),'EIXO');Tx(e,X(x1+40)+1.6,Y(yt-dh/2),'PEÇA 10',1.4,{r:90});Ln(e,X(0),Y(yt),X(L),Y(yt),'EIXO');Tx(e,X(L)-1,Y(yt)+1.2,'TETO DA CARENAGEM',1.3,{a:'r',v:'b'});dimV(e,Y(yt-dh),Y(yt),X(x1),X(x1)-3,f0(n('divGerH')),1.2);dimH(e,X(0),X(x1+40),Y(yt),Y(yt)+3,f0(n('trasD')),1.2)}
  [-20,0,20].forEach(d=>Ln(e,X(g+d),Y(0),X(g+d),Y(Hb+H-40),V));
  const blk=(c,y,w,h,lab,side,hl)=>{rect(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);if(lab)dimIn(e,X(c-w/2),X(c+w/2),Y(y+h*.35),lab,1.2);
   if(hl){const xs=side<0?X(c-w/2)-2.2:X(c+w/2)+2.2;dimV(e,Y(y),Y(y+h),side<0?X(c-w/2):X(c+w/2),xs,hl,1.2)}return y+h};
