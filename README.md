@@ -1,9 +1,15 @@
-# Gerador de Carenagens – MS Geradores
+# Engenharia MS Geradores – Carenagens e Tanques
 
 Ferramenta web (arquivo único `index.html`, sem dependências) para gerar as peças de corte e dobra das carenagens de grupos geradores, seguindo a **ITE-002 Rev.01**.
 
-## Modelo disponível
+## Tela inicial
+Escolha entre **Carenagens** ou **Tanques**. O botão "← Início" volta para a escolha. Atalhos: `#carenagens` e `#tanques` no fim do endereço.
+
+## Carenagens
 - Canoa · sem atenuador · exaustão para cima
+
+## Tanques
+- Chapa galvanizada, em bandejas (laterais + centrais + tampa) ou monobloco, com planificação e plano de corte nas chapas disponíveis
 
 ## Abas
 1. **Informações** – dados do selo, medidas da carenagem, verificações da ITE-002, lista de peças com blank e peso aproximados.
