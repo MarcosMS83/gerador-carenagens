@@ -61,6 +61,7 @@ label.f span b{color:var(--ink);font-weight:600}
 label.f .w{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:var(--field)}
 label.f textarea{border:0;background:transparent;padding:9px 10px;width:100%;resize:vertical;font:inherit;font-size:16px;color:var(--ink)}
 label.f:has(textarea){grid-column:1/-1}
+label.f input[type=checkbox]{width:22px;height:22px;min-height:0;margin:10px;flex:none;accent-color:var(--red)}
 label.f input,label.f select{border:0;background:transparent;padding:9px 10px;width:100%;min-height:42px}
 label.f em{font-style:normal;font-size:13px;color:var(--mute);padding-right:10px;white-space:nowrap}
 .derived{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14px}
@@ -224,7 +225,7 @@ dialog p{margin:0 0 12px;font-size:15px}
       <ul class="checks" id="checks"></ul>
       <h2>Lista de peças</h2>
       <p class="note">Blank = desenvolvimento aproximado (largura + abas + retornos), sem desconto de dobra. Peso com aço 7,85 kg/dm³.</p>
-      <table class="stack"><thead><tr><th>Peça</th><th>Descrição</th><th>Qtd</th><th>Medidas (mm)</th><th>Chapa</th><th>Blank ≈ (mm)</th><th>Peso ≈</th></tr></thead><tbody id="tb"></tbody></table>
+      <table class="stack"><thead><tr><th>Peça</th><th>Descrição</th><th>Qtd</th><th>Medidas (mm)</th><th>Chapa</th><th>Blank ≈ (mm)</th><th>Chapa ITE</th><th>Peso ≈</th></tr></thead><tbody id="tb"></tbody></table>
       <p class="note" id="tot"></p>
       <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,application/json" hidden></div>
       <p class="note">Valores iniciais = projeto Carenagem Isolada Volvo 1642 (Pedro). Ajuste as medidas e todas as peças são recalculadas.</p>
@@ -372,7 +373,7 @@ const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#
 /* ---------- campos ---------- */
 const FIELDS=[
  ['Projeto',[['den','Denominação','CARENAGEM ISOLADA VOLVO 1642 COM AG10-280 - TANQUE INT 700L POLIET QTA EXTERNO COM BACIA DE CONTENÇÃO SEM ESCOAMENTO DE ÁGUA','','a'],['obs','Observação do selo','ESPUMA-75 DBA-7 METROS','','t'],['proj','Projetista','MÁRIO SERGIO','','t'],['data','Data','NOV/26','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t'],['kva','Potência do grupo',450,'kVA']]],
- ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['Wcar','Largura da carenagem',1350,'mm'],['hTampa','Parte inferior da base → tampa do radiador',1818,'mm'],['escPol','Diâmetro do escapamento',6,'pol'],['H','Altura da carenagem acima da base (só se o campo da tampa for 0)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
+ ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['Wcar','Largura da carenagem',1350,'mm'],['hTampa','Parte inferior da base → tampa do radiador',1817,'mm'],['escPol','Diâmetro do escapamento',6,'pol'],['H','Altura da carenagem acima da base (só se o campo da tampa for 0)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
  ['Radiador',[['colW','Largura da colmeia',910,'mm'],['colH','Altura da colmeia',900,'mm'],['colTop','Teto da carenagem → topo da colmeia',513,'mm']]],
  ['Canoa (frente)',[['canC','Comprimento da canoa',1100,'mm'],['angC','Inclinação da canoa – peça 1 (sempre abre em 125°; 0 = usar altura)',125,'°'],['canH','Altura frontal da canoa (só com ângulo 0)',1400,'mm'],['canAba','Aba de encaixe da canoa',100,'mm']]],
  ['Laterais e portas',[['batH','Altura dos batentes (sup./inf.)',400,'mm'],['batC','Largura do batente central',400,'mm'],['trasD','Lateral traseira (peça 7)',460,'mm'],['p7f','Fundo da peça 7 (0 = automático)',0,'mm'],['folga','Folga das portas',10,'mm']]],
@@ -383,6 +384,8 @@ const FIELDS=[
  ['Base e içamento',[['cartAlt','Altura cartola do alternador (0 = sem cartola)',130,'mm'],['cartMot','Altura cartola do motor',100,'mm'],['travMot','Altura travessa do motor (mín. 40)',50,'mm'],['travAlt','Altura travessa do alternador (mín. 40)',60,'mm'],['mancH','Altura do mancal do alternador',165,'mm'],['peMotH','Altura do pé do motor',85,'mm'],['coxH','Altura do coxim (layout)',65,'mm']]],
  ['Chassi – layout dos apoios',[['posAlt','Extremidade → eixo da travessa do alternador',679.8,'mm'],['d12','Travessa do alternador → 1ª travessa do motor',1470.83,'mm'],['d23','Entre as travessas do motor',603.07,'mm'],['coxAlt','Entre coxins – alternador',700,'mm'],['coxMot','Entre coxins – motor',457,'mm'],['apoio','Apoio da travessa sobre a longarina',20,'mm'],['posG','Extremidade → gancho vertical',1580,'mm']]]
 ];
+const ITE_CH=[['#16',1200,6000,'sob consulta'],['#16',1500,3000],['#14',1500,6000],['#14',1500,3000],['#14',1200,3000],['#1/8',1200,6000],['#1/8',1500,3000],['#1/8',1200,3000],['#3/16',1200,6000],['#3/16',1500,3000],['#3/16',1200,3000]].map(([e,w,l,o],i)=>({k:'ch'+(i+1),e,w,l,o,nm:`${e.replace('#1/8','1/8"').replace('#3/16','3/16"')} – ${w} × ${l}`}));
+FIELDS.push(['Chapas disponíveis (ITE-002, seção 06 – chapas comuns)',ITE_CH.map(c=>[c.k,`Comum ${c.nm}${c.o?' ('+c.o+')':''}`,'1','','c'])]);
 const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let P=Object.assign({},DEF,store.get('car.P')||{});
@@ -630,6 +633,9 @@ function chassiTop(D){const e=[],V='VISTA',L=D.L,W=D.W,pA=n('posAlt'),p1=pA+n('d
  return{e,esc:'1:'+s}}
 function wrap(t,mm,h){const w=t.split(' '),out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(tw(tt,h)>mm&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 
+function chapaITE(p){const m=String(p.mat||'').split(' ')[0];if(!p.bl)return null;const av=ITE_CH.filter(c=>c.e==m&&P[c.k]!='0');
+ if(/diamant/i.test(p.mat))return{t:'diamantado (fora da tabela)',ok:null};if(!ITE_CH.some(c=>c.e==m))return{t:`${m} fora da tabela da ITE`,ok:null};if(!av.length)return{t:`nenhuma chapa ${m} marcada`,ok:false};
+ const [a,b]=p.bl,f=av.filter(c=>(a<=c.w&&b<=c.l)||(a<=c.l&&b<=c.w)).sort((x,y)=>x.w*x.l-y.w*y.l)[0];return f?{t:f.nm,ok:true}:{t:'NÃO CABE',ok:false}}
 function montagem(D){const E=[],add=(t,sh)=>E.push({ok:false,t:'<b>Montagem impossível:</b> '+t,short:'IMPOSSIVEL: '+sh});
  if(D.vao<=0)add(`o vão das portas ficou ${f0(D.vao)} mm. Comprimento ${f0(D.L)} < 40 + batente central ${f0(n('batC'))} + lateral traseira ${f0(n('trasD'))}.`,`vão das portas ${f0(D.vao)} mm`);
  if(D.doorH<=0)add(`altura da porta ${f0(D.doorH)} mm: os dois batentes (2 × ${f0(n('batH'))}) não cabem na altura ${f0(D.H)}.`,`altura da porta ${f0(D.doorH)} mm`);
@@ -649,7 +655,7 @@ function montagem(D){const E=[],add=(t,sh)=>E.push({ok:false,t:'<b>Montagem impo
  const g=n('posG');if(g<0||g>D.L)add('gancho vertical fora da base.','gancho fora da base');
  else if([pA,p1,p2].some(c=>Math.abs(g-c)<75+20))add(`gancho vertical (a ${f0(g)} mm) bate numa travessa.`,'gancho bate em travessa');
  return E}
-function checksOf(D){const C=[...montagem(D)];const colA=n('colW')*n('colH')/1e6,minA=1.3*colA,aT=D.ven*n('venH')/1e6,aAd=n('venAdQ')*n('passo')*n('venAdC')/1e6,aS=aT+aAd;
+function checksOf(D,A){const C=[...montagem(D)];(A||[]).forEach(p=>{const r=chapaITE(p);if(r&&r.ok===false)C.push({ok:false,t:`${esc(p.pc)} · ${esc(p.nm)}: blank ${fm(p.bl[0])} × ${fm(p.bl[1])} – ${r.t=='NÃO CABE'?'não cabe em nenhuma chapa '+String(p.mat).split(' ')[0]+' marcada como disponível':r.t}.`,short:`${p.pc}: nao cabe nas chapas disponiveis`})});const colA=n('colW')*n('colH')/1e6,minA=1.3*colA,aT=D.ven*n('venH')/1e6,aAd=n('venAdQ')*n('passo')*n('venAdC')/1e6,aS=aT+aAd;
  C.push({ok:aS>=minA,t:`Área de aspiração: traseira ${aT.toFixed(3)} m² + adicionais ${aAd.toFixed(3)} m² = <b>${aS.toFixed(3)} m²</b>. Mínimo (1,30 × colmeia ${colA.toFixed(3)} m²) = ${minA.toFixed(3)} m².`,short:`Aspiração ${aS.toFixed(3)} m2 (mín. ${minA.toFixed(3)} m2 = 1,30 x colmeia ${colA.toFixed(3)} m2)`});
  C.push({ok:true,t:`Largura da carenagem <b>${f0(D.W)} mm</b>. Pela ITE 5.1 (carenagem = radiador + 2 × 150) cabe radiador de até <b>${f0(D.W-300)} mm</b>. Laterais traseiras ${f0(D.lat)} mm, veneziana central ${f0(D.ven)} mm.`,short:`Largura ${f0(D.W)} - radiador ate ${f0(D.W-300)} (ITE 5.1)`});
  C.push({ok:n('venTop')==120,t:`Corte da veneziana a <b>${f0(n('venTop'))} mm</b> do teto (ITE 1.1 pede 120 mm).`,short:`Veneziana a ${f0(n('venTop'))} mm do teto (ITE: 120)`});
@@ -663,7 +669,7 @@ function checksOf(D){const C=[...montagem(D)];const colA=n('colW')*n('colH')/1e6
 
 /* ---------- estado e montagem ---------- */
 let M;
-function build(){const{D,A}=parts();KS=Math.min(30/Math.max(D.H,D.T1,D.top,1),34/Math.max(D.W+10,D.top,D.vao,1));const C=checksOf(D);const BAD=C.some(c=>c.ok===false&&/IMPOSSIVEL/.test(c.short));
+function build(){const{D,A}=parts();KS=Math.min(30/Math.max(D.H,D.T1,D.top,1),34/Math.max(D.W+10,D.top,D.vao,1));const C=checksOf(D,A);const BAD=C.some(c=>c.ok===false&&/IMPOSSIVEL/.test(c.short));
  const bad={p4:D.vao<=0,p5:D.doorW<=0||D.doorH<=0,p2:D.p2w<=0,p3a:D.c3t<=0,p3b:D.c3b<=0,p8:D.ven<=0||D.v8b<=0,p1a:CANH()>D.H||CANH()<=0,p1b:CANH()>D.H||CANH()<=0,p7:D.ven<=0,dg:n('divGerH')>D.H,te:D.vao<=0};A.forEach(p=>p.bad=!!bad[p.id]);const sel=A.filter(p=>!OFF.has(p.id));const sheets=[];
  for(let i=0;i<sel.length;i+=18)sheets.push({t:'PEÇAS PARA CORTE E DOBRA – CARENAGEM CANOA',e:partSheet(sel.slice(i,i+18)),esc:'S/E'});
  if(VIEWS){const v=viewSheet(D,C);sheets.push({t:'VISTAS GERAIS – CARENAGEM CANOA SEM ATENUADOR',e:v.e,esc:v.esc})}
@@ -674,11 +680,11 @@ function build(){const{D,A}=parts();KS=Math.min(30/Math.max(D.H,D.T1,D.top,1),34
 
 /* ---------- UI: formulário ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderForm(){$('#form').innerHTML=FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f"><span>${lab}</span><span class="w">${t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Carenagem'?'<div class="derived" id="der"></div>':g=='Radiador'?'<div class="derived" id="derR"></div>':''}</fieldset>`).join('')}
+function renderForm(){$('#form').innerHTML=FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f"><span>${lab}</span><span class="w">${t=='c'?`<input type="checkbox" data-k="${k}"${P[k]!='0'?' checked':''}>`:t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Carenagem'?'<div class="derived" id="der"></div>':g=='Radiador'?'<div class="derived" id="derR"></div>':''}</fieldset>`).join('')}
 function renderData(){const D=M.D;$('#derR').innerHTML=`<span>Peça 2 = (${fm(D.W)} − ${fm(n('colW'))}) ÷ 2 = <b>${fm(D.p2w)} × ${fm(D.H)} mm</b></span><span>Peça 3A = ${fm(n('colTop'))} − 3 = <b>${fm(n('colW'))} × ${fm(D.c3t)} mm</b></span><span>Peça 3B = ${fm(D.H)} − ${fm(n('colTop'))} − ${fm(n('colH'))} + 3 = <b>${fm(n('colW'))} × ${fm(D.c3b)} mm</b></span>`;$('#der').innerHTML=`<span>Altura da carenagem <b>${fm(D.H)} mm</b>${n('hTampa')>0?` = ${fm(n('hTampa'))} + ${String(n('escPol')).replace('.',',')}" (${f0(TUBO())}) + 230 − base ${fm(n('Hb'))}`:' (digitada)'}</span><span>Largura da carenagem <b>${fm(D.W)} mm</b></span><span>Vão das portas <b>${fm(D.vao)} mm</b></span><span>Comprimento total c/ canoa <b>${fm(D.L+n('canC')+n('canAba'))} mm</b></span><span>Altura frontal da canoa <b>${fm(CANH())} mm</b>${n('angC')>90&&n('angC')<180?' (pelo ângulo)':''}</span><span>Inclinação da canoa <b>${D.incl.toFixed(1).replace('.',',')} mm a ${Math.round(D.ang)}°</b></span>`;
  $('#checks').innerHTML=M.C.map(c=>`<li class="${c.ok===null?'inf':c.ok?'ok':'bad'}"><i>${c.ok===null?'i':c.ok?'✓':'!'}</i><span>${c.t}</span></li>`).join('');
- let g='',h='',kg=0;M.A.forEach(p=>{if(p.g!=g){g=p.g;h+=`<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`}if(p.kg)kg+=p.kg;
-  h+=`<tr><td>${esc(p.pc)}</td><td>${esc(p.nm)}</td><td class="n">${p.q}</td><td>${esc(p.dim)}</td><td>${esc(p.mat)}</td><td class="n">${p.bl?fm(p.bl[0])+' × '+fm(p.bl[1]):'—'}</td><td class="n">${p.kg?p.kg.toFixed(1).replace('.',',')+' kg':'—'}</td></tr>`});
+ let g='',h='',kg=0;M.A.forEach(p=>{if(p.g!=g){g=p.g;h+=`<tr class="grp"><td colspan="8">${esc(g)}</td></tr>`}if(p.kg)kg+=p.kg;
+  h+=`<tr><td>${esc(p.pc)}</td><td>${esc(p.nm)}</td><td class="n">${p.q}</td><td>${esc(p.dim)}</td><td>${esc(p.mat)}</td><td class="n">${p.bl?fm(p.bl[0])+' × '+fm(p.bl[1]):'—'}</td><td${(()=>{const r=chapaITE(p);return r?(r.ok===false?' style="color:var(--red);font-weight:700"':'')+'>'+esc(r.t):'>—'})()}</td><td class="n">${p.kg?p.kg.toFixed(1).replace('.',',')+' kg':'—'}</td></tr>`});
  $('#tb').innerHTML=h;$('#tot').textContent=`Peso aproximado das peças com blank calculado: ${kg.toFixed(0)} kg (${M.A.length} itens).`}
 function renderLists(){const groups=[...new Set(M.A.map(p=>p.g))];const h=groups.map(g=>`<div class="g">${esc(g)}</div>`+M.A.filter(p=>p.g==g).map(p=>`<label><input type="checkbox" data-id="${p.id}"${OFF.has(p.id)?'':' checked'}><span>${esc(p.pc=='—'?'':p.pc+' · ')}${esc(p.nm)} <span style="color:var(--mute)">(${p.q}x)</span></span></label>`).join('')).join('');
  $$('[data-plist]').forEach(d=>d.innerHTML=h);$('#cViews').checked=VIEWS;$('#cChassi').checked=CHAS}
@@ -753,7 +759,7 @@ async function doDXF(){build();const d=makeDXF();if(DL)await save(base()+'_DXF.z
 
 /* ---------- eventos ---------- */
 renderForm();renderLayers();build();renderData();renderLists();
-$('#form').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;P[k]=ev.target.type=='number'?ev.target.value:ev.target.value;store.set('car.P',P);clearTimeout(refresh.h);refresh.h=setTimeout(refresh,180)});
+$('#form').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;P[k]=ev.target.type=='checkbox'?(ev.target.checked?'1':'0'):ev.target.value;store.set('car.P',P);clearTimeout(refresh.h);refresh.h=setTimeout(refresh,180)});
 $$('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.p)));
 $('nav').addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;const ts=$$('.tab'),i=ts.findIndex(t=>t.getAttribute('aria-selected')=='true'),j=(i+(ev.key=='ArrowRight'?1:-1)+ts.length)%ts.length;show(ts[j].dataset.p);ts[j].focus()});
 R.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.id){t.checked?OFF.delete(t.dataset.id):OFF.add(t.dataset.id);store.set('car.off',[...OFF]);refresh()}
