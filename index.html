@@ -599,6 +599,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  return{e,esc:`1:${s} / 1:${s2}`}}
 const fd=v=>String(Math.round(v*100)/100).replace('.',',');
 function dimIn(e,x1,x2,y,txt,h=1.3){Ln(e,x1,y,x2,y,'COTA');arw(e,x1,y,Math.PI);arw(e,x2,y,0);Tx(e,(x1+x2)/2,y+.5,txt,h,{v:'b',l:'COTA'})}
+function mirKeep(E,cx){/* espelha a vista (traseira à direita) mantendo a leitura dos textos */return E.map(o=>{if(o.t=='l')return{...o,x1:2*cx-o.x1,x2:2*cx-o.x2};if(o.t=='t'){let x=2*cx-o.x;if(o.r==90&&o.v=='b')x-=1.2;return{...o,x,a:o.a=='l'?'r':o.a=='r'?'l':o.a}}return{...o,p:o.p.map(([x,y])=>[2*cx-x,y])}})}
 function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),g=n('posG');
  const s=pickEsc(262,140,L,Hb+H+120),k=1/s,ox=148.5-L*k/2,oy=52;const X=x=>ox+x*k,Y=y=>oy+(y+110)*k;
  rect(e,X(0),Y(0),X(L),Y(Hb),V);
@@ -614,7 +615,7 @@ function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt')
  Tx(e,X(pA),Y(Hb+n('cartAlt')+n('travAlt')+n('coxH')+n('mancH'))+3,'ALTERNADOR',1.5);Tx(e,X((p1+p2)/2),Y(Hb+n('cartMot')+n('travMot')+n('peMotH')+n('coxH'))+3,'MOTOR',1.5);
  Tx(e,X(g+20)+1.8,Y(Hb+H*.6),'GANCHO VERTICAL',1.4,{r:90});
  dimH(e,X(0),X(L),Y(-100),Y(-100)-5,fd(L),1.8);dimV(e,Y(0),Y(Hb),X(L),X(L)+4,fd(Hb),1.6);dimV(e,Y(Hb),Y(Hb+H),X(0),X(0)-5,fd(H),1.8);
- return{e,esc:'1:'+s}}
+ return{e:mirKeep(e,X(L/2)),esc:'1:'+s}}
 function chassiTop(D){const e=[],V='VISTA',L=D.L,W=D.W,pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),ap=n('apoio'),fl=75;
  const s=pickEsc(240,125,L,W),k=1/s,ox=152-L*k/2,oy=58;const X=x=>ox+x*k,Y=y=>oy+y*k;
  rect(e,X(0),Y(0),X(L),Y(W),V);Ln(e,X(0),Y(fl),X(L),Y(fl),V);Ln(e,X(0),Y(W-fl),X(L),Y(W-fl),V);Ln(e,X(45),Y(fl),X(45),Y(W-fl),V);Ln(e,X(L-45),Y(fl),X(L-45),Y(W-fl),V);
@@ -628,7 +629,7 @@ function chassiTop(D){const e=[],V='VISTA',L=D.L,W=D.W,pA=n('posAlt'),p1=pA+n('d
  const yd=Y(W)+8;dimH(e,X(0),X(pA),Y(W),yd,fd(pA));dimH(e,X(pA),X(p1),Y(W),yd,fd(n('d12')));dimH(e,X(p1),X(p2),Y(W),yd,fd(n('d23')));
  dimV(e,Y(0),Y(W),X(0),X(0)-8,fd(W));dimH(e,X(0),X(L),Y(0),Y(0)-6,fd(L));
  Tx(e,X(pA),Y(0)-11,'TRAV. ALTERNADOR',1.4);Tx(e,X(p1),Y(0)-11,'TRAV. MOTOR',1.4);Tx(e,X(p2),Y(0)-13.5,'TRAV. MOTOR',1.4);
- return{e,esc:'1:'+s}}
+ return{e:mirKeep(e,X(L/2)),esc:'1:'+s}}
 function wrap(t,mm,h){const w=t.split(' '),out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(tw(tt,h)>mm&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 
 function chapaITE(p){const m=String(p.mat||'').split(' ')[0];if(!p.bl)return null;const av=ITE_CH.filter(c=>c.e==m&&P[c.k]!='0');
