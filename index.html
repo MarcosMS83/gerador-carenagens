@@ -372,8 +372,8 @@ const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#
 /* ---------- campos ---------- */
 const FIELDS=[
  ['Projeto',[['den','Denominação','CARENAGEM ISOLADA VOLVO 1642 COM AG10-280 - TANQUE INT 700L POLIET QTA EXTERNO COM BACIA DE CONTENÇÃO SEM ESCOAMENTO DE ÁGUA','','a'],['obs','Observação do selo','ESPUMA-75 DBA-7 METROS','','t'],['proj','Projetista','MÁRIO SERGIO','','t'],['data','Data','NOV/26','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t'],['kva','Potência do grupo',450,'kVA']]],
- ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['H','Altura da carenagem (acima da base)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
- ['Radiador',[['Wrad','Largura do radiador (carenagem = radiador + 300)',1050,'mm'],['colW','Largura da colmeia',910,'mm'],['colH','Altura da colmeia',900,'mm'],['colTop','Teto da carenagem → topo da colmeia',513,'mm']]],
+ ['Carenagem',[['L','Comprimento da carenagem (sem canoa)',3500,'mm'],['Wcar','Largura da carenagem',1350,'mm'],['H','Altura da carenagem (acima da base)',2000,'mm'],['Hb','Altura da base',200,'mm']]],
+ ['Radiador',[['colW','Largura da colmeia',910,'mm'],['colH','Altura da colmeia',900,'mm'],['colTop','Teto da carenagem → topo da colmeia',513,'mm']]],
  ['Canoa (frente)',[['canC','Comprimento da canoa',1100,'mm'],['angC','Inclinação da canoa – peça 1 (sempre abre em 125°; 0 = usar altura)',125,'°'],['canH','Altura frontal da canoa (só com ângulo 0)',1400,'mm'],['canAba','Aba de encaixe da canoa',100,'mm']]],
  ['Laterais e portas',[['batH','Altura dos batentes (sup./inf.)',400,'mm'],['batC','Largura do batente central',400,'mm'],['trasD','Lateral traseira (peça 7)',460,'mm'],['p7f','Fundo da peça 7 (0 = automático)',0,'mm'],['folga','Folga das portas',10,'mm']]],
  ['Traseira e venezianas',[['venTop','Teto → corte da veneziana (ITE 1.1)',120,'mm'],['venH','Altura da veneziana traseira',570,'mm'],['venFolga','Folga inferior da veneziana',10,'mm'],['passo','Passo das aletas',22,'mm'],['venAdQ','Venezianas adicionais – qtd. aletas',36,'pç'],['venAdC','Venezianas adicionais – comprimento',330,'mm']]],
@@ -386,7 +386,7 @@ const FIELDS=[
 const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let P=Object.assign({},DEF,store.get('car.P')||{});
-const migr=o=>{if(o.den1!==undefined&&!o.denM){o.den=[o.den1,o.den2,o.den3,o.den4].filter(Boolean).join(' ');o.denM=1;['den1','den2','den3','den4'].forEach(k=>delete o[k])}return o};P=migr(P);P.angC=DEF.angC;
+const migr=o=>{if(o.Wrad!==undefined&&o.Wcar===undefined){o.Wcar=+o.Wrad+300;delete o.Wrad}if(o.den1!==undefined&&!o.denM){o.den=[o.den1,o.den2,o.den3,o.den4].filter(Boolean).join(' ');o.denM=1;['den1','den2','den3','den4'].forEach(k=>delete o[k])}return o};P=migr(P);P.angC=DEF.angC;
 let OFF=new Set(store.get('car.off')||[]);
 let VIEWS=store.get('car.views'); if(VIEWS===null)VIEWS=true;
 let CHAS=store.get('car.chassi'); if(CHAS===null)CHAS=true;
@@ -494,8 +494,8 @@ function skProf(o){let pts=[[0,0]],x=0,y=0;const raw=[];for(const[L,a]of o.segs)
 
 /* ---------- modelo paramétrico ---------- */
 function tab1(kva){if(kva<=100)return['#3/16','#3/16','#1/4'];if(kva<=300)return['#1/4','#3/16','#1/4'];if(kva<=549)return['#5/16','#1/4','#5/16'];if(kva<=650)return['#5/16','#1/4','#3/8'];return['#3/8','#5/16','#3/8']}
-function calc(){const W=n('Wrad')+300,L=n('L'),H=n('H'),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
- lat=n('p7f')>0?n('p7f'):(W-n('Wrad'))/2,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=n('colTop')-3,c3b=H-n('colTop')-n('colH')+3,aletQ=Math.round(n('venH')/n('passo')),T1=n('canAba')+40+vao+n('batC'),T2=vao+n('trasD');
+function calc(){const W=n('Wcar'),L=n('L'),H=n('H'),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
+ lat=n('p7f')>0?n('p7f'):150,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=n('colTop')-3,c3b=H-n('colTop')-n('colH')+3,aletQ=Math.round(n('venH')/n('passo')),T1=n('canAba')+40+vao+n('batC'),T2=vao+n('trasD');
  return{W,L,H,vao,top,drop,incl,ang,lat,ven,v8b,c3t,c3b,aletQ,T1,T2,doorW:vao-n('folga'),doorH:H-2*n('batH')-n('folga'),p2w:(W-n('colW'))/2,t1:tab1(n('kva'))}}
 function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=(w,h,d,r)=>[w+2*(d+r),h+2*(d+r)];
  const G1='Carenagem – corte e dobra',G2='Teto, fundo e acabamentos',G3='Venezianas',G4='Base e içamento';
@@ -649,7 +649,7 @@ function montagem(D){const E=[],add=(t,sh)=>E.push({ok:false,t:'<b>Montagem impo
  return E}
 function checksOf(D){const C=[...montagem(D)];const colA=n('colW')*n('colH')/1e6,minA=1.3*colA,aT=D.ven*n('venH')/1e6,aAd=n('venAdQ')*n('passo')*n('venAdC')/1e6,aS=aT+aAd;
  C.push({ok:aS>=minA,t:`Área de aspiração: traseira ${aT.toFixed(3)} m² + adicionais ${aAd.toFixed(3)} m² = <b>${aS.toFixed(3)} m²</b>. Mínimo (1,30 × colmeia ${colA.toFixed(3)} m²) = ${minA.toFixed(3)} m².`,short:`Aspiração ${aS.toFixed(3)} m2 (mín. ${minA.toFixed(3)} m2 = 1,30 x colmeia ${colA.toFixed(3)} m2)`});
- C.push({ok:true,t:`Largura da carenagem = radiador ${f0(n('Wrad'))} + 2 × 150 = <b>${f0(D.W)} mm</b> (ITE 5.1). Laterais traseiras 150 mm, veneziana central ${f0(n('Wrad'))} mm.`,short:`Largura ${f0(D.W)} = radiador ${f0(n('Wrad'))} + 2x150`});
+ C.push({ok:true,t:`Largura da carenagem <b>${f0(D.W)} mm</b>. Pela ITE 5.1 (carenagem = radiador + 2 × 150) cabe radiador de até <b>${f0(D.W-300)} mm</b>. Laterais traseiras ${f0(D.lat)} mm, veneziana central ${f0(D.ven)} mm.`,short:`Largura ${f0(D.W)} - radiador ate ${f0(D.W-300)} (ITE 5.1)`});
  C.push({ok:n('venTop')==120,t:`Corte da veneziana a <b>${f0(n('venTop'))} mm</b> do teto (ITE 1.1 pede 120 mm).`,short:`Veneziana a ${f0(n('venTop'))} mm do teto (ITE: 120)`});
  const pipeBot=n('tampaRad')+170,pipeTop=pipeBot+n('tuboD'),roof=n('Hb')+D.H,folgaT=roof-pipeTop;
  C.push({ok:folgaT>=60,t:`Escapamento: base do tubo a ${f0(pipeBot)} mm (tampa + 170), topo a ${f0(pipeTop)} mm; teto a ${f0(roof)} mm → folga <b>${f0(folgaT)} mm</b> (ITE 5.3 pede 60 mm).`,short:`Escape: folga topo do tubo ao teto ${f0(folgaT)} mm (ITE: 60)`});
