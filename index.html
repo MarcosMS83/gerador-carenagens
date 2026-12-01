@@ -366,7 +366,7 @@ dialog p{margin:0 0 12px;font-size:15px}
 const R=document.getElementById('app-car');const $=s=>R.querySelector(s), $$=s=>[...R.querySelectorAll(s)];
 const SW=297, SH=210;
 const ACI={1:'#ff0000',2:'#ffff00',3:'#00ff00',4:'#00ffff',5:'#0000ff',6:'#ff00ff',7:'#ffffff',8:'#808080'};
-const LAY={PECA:{c:7,w:.35,n:'PECA · contorno'},COTA:{c:4,w:.18,n:'COTA'},TEXTO:{c:2,w:.18,n:'TEXTO'},MAT:{c:1,w:.18,n:'MATERIAL'},VISTA:{c:7,w:.3,n:'VISTA'},EIXO:{c:6,w:.13,n:'EIXO'},MOLDURA:{c:8,w:.5,n:'MOLDURA'},SELO:{c:3,w:.25,n:'SELO'}};
+const LAY={PECA:{c:7,w:.35,n:'PECA · contorno'},COTA:{c:4,w:.18,n:'COTA'},TEXTO:{c:2,w:.18,n:'TEXTO'},MAT:{c:1,w:.18,n:'MATERIAL'},VISTA:{c:7,w:.3,n:'VISTA'},EIXO:{c:6,w:.13,n:'EIXO'},MOLDURA:{c:8,w:.5,n:'MOLDURA'},SELO:{c:3,w:.25,n:'SELO'},ERRO:{c:1,w:.35,n:'ERRO · montagem impossível'}};
 const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#5/16':7.94,'#3/8':9.53,'#1/8':3.18};
 
 /* ---------- campos ---------- */
@@ -413,7 +413,8 @@ function dimH(e,x1,x2,yR,yD,txt,h=1.8){if(x1>x2)[x1,x2]=[x2,x1];const s=Math.sig
 function dimV(e,y1,y2,xR,xD,txt,h=1.8){if(y1>y2)[y1,y2]=[y2,y1];const s=Math.sign(xD-xR)||1;Ln(e,xR+s*.8,y1,xD+s*1,y1,'COTA');Ln(e,xR+s*.8,y2,xD+s*1,y2,'COTA');Ln(e,xD,y1,xD,y2,'COTA');arw(e,xD,y1,-Math.PI/2);arw(e,xD,y2,Math.PI/2);Tx(e,xD-.6,(y1+y2)/2,txt,h,{v:'b',r:90,l:'COTA'})}
 
 /* ---------- croquis das peças (estilo do projeto) ---------- */
-function skPan(o){const e=[],k=Math.min(26/o.w,21/o.h),W=Math.max(12,o.w*k),H=Math.max(8,o.h*k),f=4,r=o.ret===false?0:1.8;
+let KS=.015;const ks=v=>Math.max(.6,v*KS);
+function skPan(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,r=o.ret===false?0:1.8;
  rect(e,0,0,W,H);rect(e,f,f,W+f,H+f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  if(r)rect(e,f+r,f+r,W+f-r,H+f-r);
  Tx(e,(W+f)/2,H+f+3,o.title,2);
@@ -425,7 +426,7 @@ function skPan(o){const e=[],k=Math.min(26/o.w,21/o.h),W=Math.max(12,o.w*k),H=Ma
  (o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));
  return e}
 function zFl(e,x,y1,y2,r,dir){/* dobra de 44 com retorno de 25 (plano perpendicular) */Ln(e,x,y1,x,y2);const d=r*dir;Pl(e,[[x,y1],[x,y2],[x+d,y2+d],[x+d,y1+d]],1)}
-function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=26,H=18,D=H*dr/Hh,f=3.5,a=1.8,r=2.8,dir=o.mir?-1:1;
+function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh),D=dr*KS,f=3,a=1.8,r=2.8,dir=o.mir?-1:1;
  const P=[[0,D],[0,H],[T,H],[T,0]];Pl(e,P,1);Pl(e,P.map(([x,y])=>[x+f,y+f]),1);P.forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  zFl(e,f+a,D+f+a*.4,H+f,r,dir);
  Tx(e,T/2+f/2,H+f+r+3.2,o.title,2);Tx(e,-1.8,(D+H)/2,f0(o.canH),1.6,{r:90,l:'COTA'});Tx(e,T/2+f,H-1.6,f0(top),1.4,{l:'COTA'});
@@ -436,19 +437,19 @@ function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=26,H=18,D=H*dr/H
  Tx(e,f+a/2,H+f+1.2,'44',1.2,{l:'COTA'});
  if(dir>0)Tx(e,f+a+r+.7,H+f+r-.3,'25',1.3,{a:'l',l:'COTA'});else Tx(e,f+a-r-.4,D+f-r-.6,'25',1.3,{a:'r',l:'COTA'});
  Tx(e,T/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,T/2,-3-i*2.3,t,1.6));return e}
-function skP2(o){const e=[],k=Math.min(22/o.w,24/o.h),W=Math.max(13,o.w*k),H=Math.max(8,o.h*k),f=4.5,a=1.8,r=3;
+function skP2(o){const e=[],W=ks(o.w),H=ks(o.h),f=3.5,a=1.8,r=3;
  rect(e,0,0,W,H);rect(e,f,f,W+f,H+f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  zFl(e,f+a,f,H+f,r,1);Ln(e,W+f-1.6,f,W+f-1.6,H+f);
  Tx(e,(W+f)/2+2,H+f+r+3,o.title,2);Tx(e,W/2,-2,o.wT,1.6,{l:'COTA'});Tx(e,-1.8,H/2,o.hT,1.6,{r:90,l:'COTA'});
  Tx(e,f/2-1.7,H+f/2+1,'40',1.4,{l:'COTA'});Tx(e,f+a/2,H+f+1.2,'44',1.3,{l:'COTA'});Tx(e,f+a+r+.7,H+f+r-.2,'25',1.3,{a:'l',l:'COTA'});Tx(e,W+f+.7,H+f-2.5,'25',1.3,{a:'l',l:'COTA'});
  Tx(e,(W+f)/2+1,(H+f)/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));return e}
-function skP4(o){const e=[],k=Math.min(26/o.w,17/o.h),W=Math.max(14,o.w*k),H=Math.max(9,o.h*k),f=4,u=2.4;
+function skP4(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,u=2.4;
  rect(e,0,0,W,H);rect(e,f,-f,W+f,H-f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y-f));
  rect(e,0,H,W,H+u);Ln(e,0,u,W,u);
  Tx(e,W/2,H+u+3,o.title,2);Tx(e,W+1,H+u/2,'25',1.4,{a:'l',l:'COTA'});Tx(e,-1.3,u/2,'25',1.2,{r:90,l:'COTA'});
  Tx(e,f/2-2,-f/2-.8,'40',1.4,{l:'COTA'});Tx(e,W/2+f,-f-2,o.wT,1.6,{l:'COTA'});Tx(e,W+f+1.8,H/2-f/2,o.hT,1.6,{r:90,l:'COTA'});
  Tx(e,W/2+f/2,H/2-f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-f-4.6-i*2.3,t,1.6));return e}
-function skP6(o){const e=[],k=Math.min(16/o.w,24/o.h),W=Math.max(11,o.w*k),H=Math.max(8,o.h*k),f=4,q=6.5;
+function skP6(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,q=3.5;
  rect(e,0,0,W,H);rect(e,f,f,W+f,H+f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  Pl(e,[[f,f],[f-q,f],[f-q,H+f],[f,H+f]],0);Pl(e,[[W+f,f],[W+f+q,f],[W+f+q,H+f],[W+f,H+f]],0);
  Tx(e,(W+f)/2,H+f+4.6,o.title,2);Tx(e,W+f+q/2,H+f+1.3,'25',1.3,{l:'COTA'});Tx(e,f-q/2,H+f+1.3,'25',1.3,{l:'COTA'});
@@ -456,18 +457,27 @@ function skP6(o){const e=[],k=Math.min(16/o.w,24/o.h),W=Math.max(11,o.w*k),H=Mat
  Tx(e,W/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));return e}
 function pxSk(segs,labs,o_s){/* croqui copiado do desenho de referência (coordenadas em px, y para baixo) */const e=[],s=o_s||.07,X=x=>x*s,Y=y=>-y*s;
  segs.forEach(q=>Ln(e,X(q[0]),Y(q[1]),X(q[2]),Y(q[3])));labs.forEach(([x,y,t,h,r,l])=>Tx(e,X(x),Y(y),t,h,{r:r||0,l:l||'COTA'}));return e}
-function skP7(o){const e=pxSk([[70,340,418,340],[418,340,418,628],[418,628,70,628],[70,628,70,340],[70,340,330,85],[330,85,378,85],[330,85,330,385],[378,85,378,385],[330,385,378,385],[378,85,150,305],[150,305,500,305],[330,385,70,628],[378,385,170,590],[170,590,500,590],[500,305,500,590],[418,340,455,305],[455,305,455,590],[418,628,455,590]],
- [[195,92,o.title,2,0,'TEXTO'],[354,70,'44',1.5],[188,198,o.sT,1.6,45],[480,325,'30',1.5],[44,484,f0(o.h),1.6,90],[248,650,f0(o.w),1.6],[446,612,'44',1.5],[155,430,o.mat,1.6,60,'MAT']]);
- (o.lines||[]).forEach((t,i)=>Tx(e,258*.07,-690*.07-i*2.3,t,1.6));return e}
-function sk1B(o){const e=pxSk([[88,145,455,148],[455,148,455,440],[455,440,88,335],[88,335,88,145],[120,112,485,118],[485,118,485,410],[485,410,120,305],[120,305,120,112],[88,145,120,112],[455,148,485,118],[455,440,485,410],[88,335,120,305],[100,180,100,380],[135,145,135,350],[100,180,135,145],[100,380,135,350]],
- [[285,80,o.title,2,0,'TEXTO'],[74,116,'40',1.4,60],[104,158,'44',1.1],[262,166,f0(o.top),1.4],[58,222,f0(o.canH),1.6,90],[512,240,'1x'+f0(o.H),1.6,90],[142,380,'25',1.4,75],[490,442,'40',1.4,60],[318,238,o.mat,1.6,60,'MAT']]);
- (o.lines||[]).forEach((t,i)=>Tx(e,285*.07,-470*.07-i*2.3,t,1.6));return e}
+function skP7(o){/* canto traseiro em escala: fundo de frente (w x h), lateral recuando a 45° (2x trasD) */
+ const e=[],w=ks(o.w),h=ks(o.h),q=Math.max(1.5,o.d*KS*.53),g=2.2,d=1.7,t=2.1;
+ rect(e,0,0,w,h);Ln(e,0,h,q,h+q);Ln(e,0,0,q,q);rect(e,q,q,q+g,h+q);
+ const xi=q+g-(q-d);Ln(e,q+g,h+q,xi,h+d);Ln(e,xi,h+d,w+d+t,h+d);Ln(e,q+g,q,xi,d);Ln(e,xi,d,w+d+t,d);
+ Ln(e,w,h,w+d,h+d);Ln(e,w+d,h+d,w+d,d);Ln(e,w,0,w+d,d);Ln(e,w+d+t,d,w+d+t,h+d);
+ Tx(e,(w+q)/2,h+q+3.2,o.title,2);Tx(e,q+g/2,h+q+1.3,'44',1.4,{l:'COTA'});Tx(e,q/2-1.4,h+q/2+1.4,o.sT,1.5,{r:45,l:'COTA'});
+ Tx(e,w+d+t+.8,h+d-1.3,'30',1.4,{a:'l',l:'COTA'});Tx(e,-1.8,h/2,f0(o.h),1.6,{r:90,l:'COTA'});Tx(e,w/2,-2,f0(o.w),1.6,{l:'COTA'});Tx(e,w+d+.6,-.6,'44',1.4,{a:'l',l:'COTA'});
+ Tx(e,w/2,h*.62,o.mat,1.6,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,(w+q)/2,-4.4-i*2.3,t,1.6));return e}
+function sk1B(o){/* lateral da canoa em escala: frente (canH) à esquerda, fundo (H) à direita, dobra 44 + 25 descendo além da borda */
+ const e=[],T=ks(o.top),H=ks(o.H),D=(o.H-o.canH)*KS,f=2.6,a=1,r=2.2;
+ const P=[[0,D],[0,H],[T,H],[T,0]];Pl(e,P,1);Pl(e,P.map(([x,y])=>[x+f,y+f]),1);P.forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
+ const y1=H-1.6,y2=D-2,xa=a;Pl(e,[[xa,y1],[xa,y2],[xa+r,y2+r],[xa+r,y1+r]],1);
+ Tx(e,T/2+f/2,H+f+3,o.title,2);Tx(e,-1.8,(D+H)/2,f0(o.canH),1.6,{r:90,l:'COTA'});Tx(e,T/2+f,H-1.4,f0(o.top),1.3,{l:'COTA'});Tx(e,T+f+1.8,H/2,'1x'+f0(o.H),1.6,{r:90,l:'COTA'});
+ Tx(e,-1,H+f/2+.8,'40',1.3,{r:60,l:'COTA'});Tx(e,f/2+.6,H+.9,'44',1,{l:'COTA'});Tx(e,xa+r/2+.6,y2-1.4,'25',1.3,{r:75,l:'COTA'});Tx(e,T+f/2+1.2,-.6,'40',1.3,{r:60,l:'COTA'});
+ Tx(e,T*.55,H*.6,o.mat,1.6,{r:60,l:'MAT'});return e}
 function skCart(o){/* cartola: perfil aberto embaixo (∩) com comprimento 50 */const e=[],k=Math.min(18/o.w,13/o.h),W=o.w*k,H=o.h*k,f=3.5,t=.7;
  const U=(dx,dy)=>Pl(e,[[dx,dy],[dx,H+dy],[W+dx,H+dy],[W+dx,dy]],0);U(0,0);U(f,f);Pl(e,[[t,0],[t,H-t],[W-t,H-t],[W-t,0]],0);Ln(e,0,0,t,0);Ln(e,W-t,0,W,0);
  [[0,0],[0,H],[W,H],[W,0]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  Tx(e,W/2+f/2,H+f+1.6,o.wT,1.8,{l:'COTA'});Tx(e,-1.8,H/2,o.hT,1.8,{r:90,l:'COTA'});Tx(e,W/2,H/2,o.mat,1.4,{l:'MAT'});
  (o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-2.4-i*2.3,t,i?1.4:1.8));return e}
-function skPlate(o){const e=[],k=Math.min(20/o.w,15/o.h),W=Math.max(8,o.w*k),H=Math.max(6,o.h*k);rect(e,0,0,W,H);
+function skPlate(o){const e=[],k=o.real?KS:Math.min(20/o.w,15/o.h),W=Math.max(8,o.w*k),H=Math.max(6,o.h*k);rect(e,0,0,W,H);
  Tx(e,W/2,H+1.8,o.wT,2,{l:'COTA'});Tx(e,-1.8,H/2,o.hT,2,{r:90,l:'COTA'});Tx(e,W/2,H/2,o.mat,2,{r:o.mr||0,l:'MAT'});
  if(o.title)Tx(e,W/2,H+5,o.title,2);(o.lines||[]).forEach((t,i)=>Tx(e,W/2,-2.6-i*2.3,t,1.6));return e}
 function skProf(o){let pts=[[0,0]],x=0,y=0;const raw=[];for(const[L,a]of o.segs){x+=L*Math.cos(a*Math.PI/180);y+=L*Math.sin(a*Math.PI/180);raw.push([x,y])}
@@ -495,7 +505,7 @@ function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=
  add({id:'p4',g:G1,pc:'PEÇA 4',nm:'Batentes laterais',q:8,mat:ch,dim:`${f0(D.vao)} × ${f0(n('batH'))} · dobra 40, 25 para cima`,bl:[D.vao,n('batH')+40+25+25],sk:()=>skP4({w:D.vao,h:n('batH'),title:'PEÇA 4',wT:'8x '+f0(D.vao),hT:f0(n('batH')),mat:ch,lines:['BATENTES LATERAIS']})});
  add({id:'p5',g:G1,pc:'PEÇA 5',nm:'Portas laterais',q:4,mat:ch,dim:`${f0(D.doorW)} × ${f0(D.doorH)}`,bl:pan(D.doorW,D.doorH,36,25),sk:()=>skPan({w:D.doorW,h:D.doorH,title:'PEÇA 5',wT:f0(D.doorW),hT:[f0(D.doorH)],dT:'36',rT:'25',mat:ch,lines:['4X PORTAS LATERAIS']})});
  add({id:'p6',g:G1,pc:'PEÇA 6',nm:'Batente central',q:2,mat:ch,dim:`${f0(n('batC'))} × ${f0(D.H)} · dobras 44 + 25 para fora (2 lados)`,bl:[n('batC')+2*(44+25),D.H],sk:()=>skP6({w:n('batC'),h:D.H,title:'PEÇA 6',wT:'2X'+f0(n('batC')),hT:f0(D.H),mat:ch,lines:['BATENTE CENTRAL']})});
- add({id:'p7',g:G1,pc:'PEÇA 7',nm:'Lateral e fundo (canto traseiro)',q:2,mat:ch,dim:`lateral ${f0(n('trasD'))} + fundo ${f0(D.lat)} × ${f0(D.H)} · dobras 44, 44 + 30`,bl:[n('trasD')+D.lat+44+44+30,D.H],sk:()=>skP7({w:D.lat,h:D.H,sT:'2x '+f0(n('trasD')),mat:ch,title:'PEÇA 7',lines:['LATERAL E FUNDO']})});
+ add({id:'p7',g:G1,pc:'PEÇA 7',nm:'Lateral e fundo (canto traseiro)',q:2,mat:ch,dim:`lateral ${f0(n('trasD'))} + fundo ${f0(D.lat)} × ${f0(D.H)} · dobras 44, 44 + 30`,bl:[n('trasD')+D.lat+44+44+30,D.H],sk:()=>skP7({w:D.lat,h:D.H,d:n('trasD'),sT:'2x '+f0(n('trasD')),mat:ch,title:'PEÇA 7',lines:['LATERAL E FUNDO']})});
  add({id:'p8',g:G1,pc:'PEÇA 8',nm:'Encaixe da veneziana',q:2,mat:ch,dim:`${f0(D.ven)} × ${f0(D.v8b)} (baixo) / ${f0(n('venTop'))} (cima)`,bl:pan(D.ven,D.v8b,40,25),sk:()=>skPan({w:D.ven,h:D.v8b,title:'PEÇA 8',wT:f0(D.ven),hT:['1X'+f0(n('venTop')),'1X'+f0(D.v8b)],dT:'40',rT:'25',mat:ch,lines:['ENCAIXE DA VENEZIANA']})});
  add({id:'p9',g:G1,pc:'PEÇA 9',nm:'Frontal da canoa',q:2,mat:ch,dim:`${f0(D.W-80)} × ${f0(n('canH')/2)}`,bl:pan(D.W-80,n('canH')/2,40,25),sk:()=>skPan({w:D.W-80,h:n('canH')/2,title:'PEÇA 9',wT:'2X '+f0(D.W-80),hT:[f0(n('canH')/2)],dT:'40',rT:'25',mat:ch,lines:['FRONTAL DA CANOA']})});
  add({id:'dg',g:G1,pc:'—',nm:'Divisória do gerador',q:2,mat:ch,dim:`${f0(D.W-10)} × ${f0(n('divGerH'))}`,bl:pan(D.W-10,n('divGerH'),40,25),sk:()=>skPan({w:D.W-10,h:n('divGerH'),title:'DIV. GERADOR',wT:'2X '+f0(D.W-10),hT:[f0(n('divGerH'))],dT:'40',rT:'25',mat:ch,lines:['DIVISÓRIA DO GERADOR']})});
@@ -538,7 +548,8 @@ function frame(e,i,N,titulo){rect(e,10,10,287,200,'MOLDURA');const S='SELO';rect
  Tx(e,13,196.5,titulo.t,2.4,{a:'l'})}
 function partSheet(list){const e=[],cols=6,cw=(285-12)/cols,ch=(193-37)/3;
  list.forEach((p,i)=>{const c=i%cols,r=Math.floor(i/cols),x0=12+c*cw,y0=193-(r+1)*ch;let s=p.sk();const b=bb(s);const k=Math.min(1,(cw-3)/b.w,(ch-3)/b.h);s=xf(s,k,0,0);const b2=bb(s);
-  e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+ch/2-(b2.y+b2.h/2)))});return e}
+  e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+ch/2-(b2.y+b2.h/2)));
+  if(p.bad){rect(e,x0+1,y0+1,x0+cw-1,y0+ch-1,'ERRO');Tx(e,x0+cw/2,y0+2.6,'MONTAGEM IMPOSSÍVEL',1.6,{l:'ERRO'})}});return e}
 function pickEsc(rw,rh,W,H){for(const s of[5,10,15,20,25,30,40,50,60,75,100])if(W/s<=rw&&H/s<=rh)return s;return 100}
 function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,canC=n('canC');
  // lateral
@@ -561,6 +572,8 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  dimH(e,X(b0),X(top+L),Y(0),Y(0)-4,f0(L));dimH(e,X(b0+40),X(b0+40+D.vao),Y(yb+n('batH')),Y(yb+n('batH'))+3,f0(D.vao),1.5);
  dimV(e,Y(yb+n('batH')),Y(yt-n('batH')),X(b0+40+D.vao),X(b0+40+D.vao)-3,f0(H-2*n('batH')),1.5);
  Tx(e,X(tx)-1,Y(yt)+1.5,'ESCAPE Ø'+f0(td),1.3,{a:'r'});
+ if(n('canH')>H||n('canH')<=0)Pl(e,[[X(0),Y(yt-n('canH'))],[X(0),Y(yt)],[X(top),Y(yt)],[X(top),Y(yb)]],1,'ERRO');
+ if(D.vao<=0||D.doorH<=0){rect(e,X(b0+40),Y(yb),X(top+L-n('trasD')),Y(yt),'ERRO');Tx(e,X(b0+L/2),Y(yb)+2,'PEÇAS SOBREPOSTAS',1.6,{l:'ERRO'})}
  Tx(e,ox,Y(yt)+14,`VISTA LATERAL  –  ESC 1:${s}`,2.2,{a:'l'});
  // vistas inferiores
  const W=D.W,VH=Hb+H,s2=pickEsc(52,52,W,VH),k2=1/s2;
@@ -604,13 +617,33 @@ function chassiTop(D){const e=[],V='VISTA',L=D.L,W=D.W,pA=n('posAlt'),p1=pA+n('d
   Tx(e,X(c),Y(W-fl+ap)-2.6,fd(ap),1.5,{l:'COTA'});
   if(i==0)dimV(e,Y(W/2-cx/2),Y(W/2+cx/2),X(c)+1.6,X(c)+7,fd(cx),1.8);if(i==1)dimV(e,Y(W/2-cx/2),Y(W/2+cx/2),X(c)-1.6,X(c)-7,fd(cx),1.8)});
  dimV(e,Y(fl-ap),Y(W-fl+ap),X(pA-75),X(pA-75)-6,fd(tl),1.8);
+ if(montagem(D).some(x=>/travessa|coxin|gancho/i.test(x.short)))[pA,p1,p2].forEach(c=>rect(e,X(c-75),Y(fl-ap),X(c+75),Y(W-fl+ap),'ERRO'));
  const yd=Y(W)+8;dimH(e,X(0),X(pA),Y(W),yd,fd(pA));dimH(e,X(pA),X(p1),Y(W),yd,fd(n('d12')));dimH(e,X(p1),X(p2),Y(W),yd,fd(n('d23')));
  dimV(e,Y(0),Y(W),X(0),X(0)-8,fd(W));dimH(e,X(0),X(L),Y(0),Y(0)-6,fd(L));
  Tx(e,X(pA),Y(0)-11,'TRAV. ALTERNADOR',1.4);Tx(e,X(p1),Y(0)-11,'TRAV. MOTOR',1.4);Tx(e,X(p2),Y(0)-13.5,'TRAV. MOTOR',1.4);
  return{e,esc:'1:'+s}}
 function wrap(t,mm,h){const w=t.split(' '),out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(tw(tt,h)>mm&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 
-function checksOf(D){const C=[];const colA=n('colW')*n('colH')/1e6,minA=1.3*colA,aT=D.ven*n('venH')/1e6,aAd=n('venAdQ')*n('passo')*n('venAdC')/1e6,aS=aT+aAd;
+function montagem(D){const E=[],add=(t,sh)=>E.push({ok:false,t:'<b>Montagem impossível:</b> '+t,short:'IMPOSSIVEL: '+sh});
+ if(D.vao<=0)add(`o vão das portas ficou ${f0(D.vao)} mm. Comprimento ${f0(D.L)} < 40 + batente central ${f0(n('batC'))} + lateral traseira ${f0(n('trasD'))}.`,`vão das portas ${f0(D.vao)} mm`);
+ if(D.doorH<=0)add(`altura da porta ${f0(D.doorH)} mm: os dois batentes (2 × ${f0(n('batH'))}) não cabem na altura ${f0(D.H)}.`,`altura da porta ${f0(D.doorH)} mm`);
+ if(n('canH')>D.H)add(`canoa com ${f0(n('canH'))} mm é mais alta que a carenagem (${f0(D.H)} mm).`,'canoa mais alta que a carenagem');
+ if(n('canH')<=0)add('altura da canoa zerada.','altura da canoa zerada');
+ if(D.p2w<=0)add(`colmeia de ${f0(n('colW'))} mm não cabe na largura ${f0(D.W)} (divisória do radiador ${f0(D.p2w)} mm).`,'colmeia mais larga que a carenagem');
+ if(D.c3t<=0||D.c3b<=0)add(`colmeia (topo a ${f0(n('colTop'))} + altura ${f0(n('colH'))}) não cabe na altura ${f0(D.H)}.`,'colmeia mais alta que a carenagem');
+ if(D.ven<=0)add(`fundos da peça 7 (2 × ${f0(D.lat)}) ocupam toda a largura ${f0(D.W)}.`,'peça 7 ocupa toda a traseira');
+ if(D.v8b<=0)add(`veneziana (${f0(n('venTop'))} + ${f0(n('venH'))} + ${f0(n('venFolga'))}) não cabe na altura ${f0(D.H)}.`,'veneziana mais alta que a traseira');
+ if(n('divGerH')>D.H)add(`divisória do gerador (${f0(n('divGerH'))}) mais alta que a carenagem.`,'divisória do gerador alta demais');
+ const pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),tl=D.W-150+2*n('apoio');
+ if(pA-75<45)add(`travessa do alternador encosta na travessa da ponta (eixo a ${f0(pA)} mm).`,'travessa do alternador fora da base');
+ if(p2+75>D.L-45)add(`2ª travessa do motor passa da base (eixo a ${f0(p2)} mm, base ${f0(D.L)} mm).`,'travessa do motor fora da base');
+ if(n('d12')<170)add('travessa do alternador e 1ª do motor se sobrepõem.','travessas sobrepostas');
+ if(n('d23')<170)add('as duas travessas do motor se sobrepõem.','travessas do motor sobrepostas');
+ if(n('coxAlt')>tl||n('coxMot')>tl)add(`distância entre coxins maior que a travessa (${f0(tl)} mm).`,'coxins fora da travessa');
+ const g=n('posG');if(g<0||g>D.L)add('gancho vertical fora da base.','gancho fora da base');
+ else if([pA,p1,p2].some(c=>Math.abs(g-c)<75+20))add(`gancho vertical (a ${f0(g)} mm) bate numa travessa.`,'gancho bate em travessa');
+ return E}
+function checksOf(D){const C=[...montagem(D)];const colA=n('colW')*n('colH')/1e6,minA=1.3*colA,aT=D.ven*n('venH')/1e6,aAd=n('venAdQ')*n('passo')*n('venAdC')/1e6,aS=aT+aAd;
  C.push({ok:aS>=minA,t:`Área de aspiração: traseira ${aT.toFixed(3)} m² + adicionais ${aAd.toFixed(3)} m² = <b>${aS.toFixed(3)} m²</b>. Mínimo (1,30 × colmeia ${colA.toFixed(3)} m²) = ${minA.toFixed(3)} m².`,short:`Aspiração ${aS.toFixed(3)} m2 (mín. ${minA.toFixed(3)} m2 = 1,30 x colmeia ${colA.toFixed(3)} m2)`});
  C.push({ok:true,t:`Largura da carenagem = radiador ${f0(n('Wrad'))} + 2 × 150 = <b>${f0(D.W)} mm</b> (ITE 5.1). Laterais traseiras 150 mm, veneziana central ${f0(n('Wrad'))} mm.`,short:`Largura ${f0(D.W)} = radiador ${f0(n('Wrad'))} + 2x150`});
  C.push({ok:n('venTop')==120,t:`Corte da veneziana a <b>${f0(n('venTop'))} mm</b> do teto (ITE 1.1 pede 120 mm).`,short:`Veneziana a ${f0(n('venTop'))} mm do teto (ITE: 120)`});
@@ -618,18 +651,19 @@ function checksOf(D){const C=[];const colA=n('colW')*n('colH')/1e6,minA=1.3*colA
  C.push({ok:folgaT>=60,t:`Escapamento: base do tubo a ${f0(pipeBot)} mm (tampa + 170), topo a ${f0(pipeTop)} mm; teto a ${f0(roof)} mm → folga <b>${f0(folgaT)} mm</b> (ITE 5.3 pede 60 mm).`,short:`Escape: folga topo do tubo ao teto ${f0(folgaT)} mm (ITE: 60)`});
  C.push({ok:n('travMot')>=40&&n('travAlt')>=40,t:`Travessas motor/alternador: altura ${f0(n('travMot'))} / ${f0(n('travAlt'))} mm (mín. 40). Chapa pela Tabela 1 para ${f0(n('kva'))} kVA: <b>${D.t1[0]}</b>; ganchos vertical ${D.t1[1]}, horizontal ${D.t1[2]}.`,short:`Tabela 1 (${f0(n('kva'))} kVA): travessas ${D.t1[0]}, gancho V ${D.t1[1]}, H ${D.t1[2]}`});
  if(n('kva')>800)C.push({ok:false,t:'Acima de 800 kVA a ITE-002 não cobre: definir com a Engenharia.',short:'Acima de 800 kVA: definir com a Engenharia'});
- if(D.vao<=0||D.doorH<=0)C.push({ok:false,t:'Medidas incompatíveis: o vão das portas ficou negativo.',short:'Vão das portas negativo'});
+ 
  C.push({ok:null,t:`Vão das portas = (${f0(D.L)} − 40 − ${f0(n('batC'))} − ${f0(n('trasD'))}) / 2 = <b>${f0(D.vao)} mm</b>; teto em 2 painéis ${f0(D.T1)} + ${f0(D.T2)}.`,short:`Vão ${f0(D.vao)}; teto ${f0(D.T1)} + ${f0(D.T2)}`});
  return C}
 
 /* ---------- estado e montagem ---------- */
 let M;
-function build(){const{D,A}=parts();const C=checksOf(D);const sel=A.filter(p=>!OFF.has(p.id));const sheets=[];
+function build(){const{D,A}=parts();KS=Math.min(30/Math.max(D.H,D.T1,D.top,1),34/Math.max(D.W+10,D.top,D.vao,1));const C=checksOf(D);const BAD=C.some(c=>c.ok===false&&/IMPOSSIVEL/.test(c.short));
+ const bad={p4:D.vao<=0,p5:D.doorW<=0||D.doorH<=0,p2:D.p2w<=0,p3:D.c3t<=0||D.c3b<=0,p8:D.ven<=0||D.v8b<=0,p1a:n('canH')>D.H||n('canH')<=0,p1b:n('canH')>D.H||n('canH')<=0,p7:D.ven<=0,dg:n('divGerH')>D.H,te:D.vao<=0};A.forEach(p=>p.bad=!!bad[p.id]);const sel=A.filter(p=>!OFF.has(p.id));const sheets=[];
  for(let i=0;i<sel.length;i+=18)sheets.push({t:'PEÇAS PARA CORTE E DOBRA – CARENAGEM CANOA',e:partSheet(sel.slice(i,i+18)),esc:'S/E'});
  if(VIEWS){const v=viewSheet(D,C);sheets.push({t:'VISTAS GERAIS – CARENAGEM CANOA SEM ATENUADOR',e:v.e,esc:v.esc})}
  if(CHAS){const a=chassiLat(D),b=chassiTop(D);sheets.push({t:'CHASSI – VISTA LATERAL (APOIOS DO MOTOR E ALTERNADOR)',e:a.e,esc:a.esc});sheets.push({t:'CHASSI – VISTA SUPERIOR (TRAVESSAS E COXINS)',e:b.e,esc:b.esc})}
  if(!sheets.length)sheets.push({t:'NENHUMA PEÇA SELECIONADA',e:[],esc:'S/E'});
- sheets.forEach((s,i)=>{const f=[];frame(f,i,sheets.length,s);s.all=[...f,...s.e]});
+ sheets.forEach((s,i)=>{const f=[];frame(f,i,sheets.length,s);if(BAD)Tx(f,284,196.5,'MONTAGEM IMPOSSÍVEL - VER VERIFICAÇÕES',2.4,{a:'r',l:'ERRO'});s.all=[...f,...s.e]});
  M={D,A,C,sheets}}
 
 /* ---------- UI: formulário ---------- */
@@ -644,7 +678,7 @@ function renderLists(){const groups=[...new Set(M.A.map(p=>p.g))];const h=groups
  $$('[data-plist]').forEach(d=>d.innerHTML=h);$('#cViews').checked=VIEWS;$('#cChassi').checked=CHAS}
 
 /* ---------- SVG ---------- */
-function svgE(E,dx,mode,hide){let s='';for(const o of E){if(hide&&hide.has(o.l))continue;const Ly=LAY[o.l]||LAY.PECA,col=mode=='cad'?ACI[Ly.c]:'#000',
+function svgE(E,dx,mode,hide){let s='';for(const o of E){if(hide&&hide.has(o.l))continue;const Ly=LAY[o.l]||LAY.PECA,col=mode=='cad'?ACI[Ly.c]:o.l=='ERRO'?'#e4002b':'#000',
   sw=mode=='cad'?`stroke-width="${Ly.w>=.3?1.3:.8}" vector-effect="non-scaling-stroke"`:`stroke-width="${Ly.w}"`;const X=x=>(x+dx).toFixed(2),Y=y=>(SH-y).toFixed(2);
  if(o.t=='l')s+=`<line x1="${X(o.x1)}" y1="${Y(o.y1)}" x2="${X(o.x2)}" y2="${Y(o.y2)}" stroke="${col}" ${sw}/>`;
  else if(o.t=='p')s+=`<${o.c?'polygon':'polyline'} points="${o.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${col}" ${sw} stroke-linejoin="round"/>`;
@@ -666,12 +700,12 @@ function pdfStr(s){let o='';for(const ch of s){let c=ch.charCodeAt(0);if(ch=='�
 function makePDF(a3){const k=72/25.4*(a3?Math.SQRT2:1),PW=(SW*k).toFixed(2),PH=(SH*k).toFixed(2),N=M.sheets.length;const objs=[];
  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
  const kids=[];M.sheets.forEach((sh,i)=>{const pid=4+i*2,cid=pid+1;kids.push(pid+' 0 R');let c='1 J 1 j 0 0 0 RG 0 0 0 rg\n';const F=v=>(v*k).toFixed(2);
-  for(const o of sh.all){const w=((LAY[o.l]||LAY.PECA).w*k).toFixed(2);
+  for(const o of sh.all){const w=((LAY[o.l]||LAY.PECA).w*k).toFixed(2);const red=o.l=='ERRO';if(red)c+='0.894 0 0.169 RG 0.894 0 0.169 rg\n';
    if(o.t=='l')c+=`${w} w ${F(o.x1)} ${F(o.y1)} m ${F(o.x2)} ${F(o.y2)} l S\n`;
    else if(o.t=='p'){c+=`${w} w ${F(o.p[0][0])} ${F(o.p[0][1])} m `+o.p.slice(1).map(p=>`${F(p[0])} ${F(p[1])} l`).join(' ')+(o.c?' h':'')+' S\n'}
    else if(o.t=='s')c+=`${F(o.p[0][0])} ${F(o.p[0][1])} m ${F(o.p[1][0])} ${F(o.p[1][1])} l ${F(o.p[2][0])} ${F(o.p[2][1])} l f\n`;
    else{const wd=tw(o.s,o.h),ax=o.a=='c'?.5:o.a=='r'?1:0,ay=o.v=='m'?.5:0,r=o.r*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);const bx=o.x-ax*wd*cs+ay*o.h*sn,by=o.y-ax*wd*sn-ay*o.h*cs;
-    c+=`BT /F1 ${(o.h/.716*k).toFixed(2)} Tf ${cs.toFixed(4)} ${sn.toFixed(4)} ${(-sn).toFixed(4)} ${cs.toFixed(4)} ${F(bx)} ${F(by)} Tm (${pdfStr(o.s)}) Tj ET\n`}}
+    c+=`BT /F1 ${(o.h/.716*k).toFixed(2)} Tf ${cs.toFixed(4)} ${sn.toFixed(4)} ${(-sn).toFixed(4)} ${cs.toFixed(4)} ${F(bx)} ${F(by)} Tm (${pdfStr(o.s)}) Tj ET\n`}if(red)c+='0 0 0 RG 0 0 0 rg\n'}
   objs[pid]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cid} 0 R >>`;
   objs[cid]=`<< /Length ${c.length} >>\nstream\n${c}endstream`});
  objs[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`;
@@ -854,9 +888,9 @@ function body(e,Q,W,D,H,kind,lp,d0=0,z0=0){const q=(x,d,z)=>Q(x,d+d0,z+z0),L_=(p
  const lip=d=>{L_(q(lp,d,0),q(lp,d,H));L_(q(0,d,H),q(lp,d,H));L_(q(W-lp,d,0),q(W-lp,d,H));L_(q(W-lp,d,H),q(W,d,H));L_(q(lp,d,lp),q(W-lp,d,lp))};
  if(kind=='lat'||kind=='cen')lip(0);if(kind=='cen'||kind=='latF')lip(D);return{B,T}}
 // proporções esquemáticas: largura 100, comprimento e altura limitados para as dobras aparecerem
-const sch=(W,D,H,tam)=>({sW:100,sD:100*clamp(D/W,.55,1.25),sH:tam?11:100*clamp(H/W,.28,.5)});
+const sch=(W,D,H,tam)=>({sW:100,sD:100*clamp(D/W,.03,8),sH:tam?6:100*clamp(H/W,.02,8)});
 function isoPiece(o){const tam=o.kind=='tam',{sW,sD,sH}=sch(o.W,o.D,o.H,tam);
- const k=Math.min(o.cw/(sW+sD*DP*C30),o.ch/(sH+sD*DP*.5)),Q=mkQ(k),e=[];
+ const k=o.kc||Math.min(o.cw/(sW+sD*DP*C30),o.ch/(sH+sD*DP*.5)),Q=mkQ(k),e=[];
  const{B,T}=body(e,Q,sW,sD,sH,o.kind,5);
  if(tam){}else if(o.kind=='cen'){const m=Q(sW*.38,sD,5);Tx(e,m[0],m[1]+1,f0(o.W-2*o.f),1.8,{v:'b',l:'COTA'})}else{const mw=[(T[3][0]+T[2][0])/2,T[3][1]];Tx(e,mw[0],mw[1]+1.2,f0(o.W),1.8,{v:'b',l:'COTA'})}
  if(tam){const mb=[(B[0][0]+B[1][0])/2,B[0][1]];Tx(e,mb[0],mb[1]-2.4,f0(o.W),1.8,{l:'COTA'});
@@ -872,9 +906,9 @@ function isoPiece(o){const tam=o.kind=='tam',{sW,sD,sH}=sch(o.W,o.D,o.H,tam);
   const c=Q(sW/2,sD/2,0);Tx(e,c[0],c[1]+1.5,o.mat,1.6,{l:'MAT'})}
  const b=bb(e);Tx(e,b.x+b.w/2,b.y-3.2,o.title,2);return e}
 // vista de montagem explodida, sem escala
-function montage(D,cw,ch){const e=[],sW=100,sH=100*clamp(D.H/D.W,.28,.45),g=16;let segs;
- if(D.mono)segs=[{k:'inf',lab:'INFERIOR',d:100*clamp(D.L/D.W,.55,1.25)}];
- else{const nShow=Math.min(D.nC,3);segs=[{k:'latF',lab:'LATERAL',d:55},...Array(nShow).fill(0).map((_,i)=>({k:'cen',lab:i==nShow-1&&D.nC>nShow?`CENTRAL (x${D.nC})`:'CENTRAL',d:50})),{k:'lat',lab:'LATERAL',d:55}]}
+function montage(D,cw,ch){const e=[],sW=100,sH=100*clamp(D.H/D.W,.02,8),g=16;let segs;
+ if(D.mono)segs=[{k:'inf',lab:'INFERIOR',d:100*clamp(D.L/D.W,.03,20)}];
+ else{const nShow=Math.min(D.nC,3);segs=[{k:'latF',lab:'LATERAL',d:100*D.a/D.W},...Array(nShow).fill(0).map((_,i)=>({k:'cen',lab:i==nShow-1&&D.nC>nShow?`CENTRAL (x${D.nC})`:'CENTRAL',d:100*D.b/D.W})),{k:'lat',lab:'LATERAL',d:100*D.a/D.W}]}
  const totD=segs.reduce((s,x)=>s+x.d,0)+g*(segs.length-1),zT=sH+38;
  const k=Math.min(cw/(sW+totD*DP*C30+28),ch/(zT+8+totD*DP*.5)),Q=mkQ(k);let d0=0;
  segs.forEach((s,i)=>{body(e,Q,sW,s.d,sH,s.k,5,d0);const p=Q(sW,d0+s.d/2,0);Tx(e,p[0]+1.5,p[1]-1.5,s.lab,1.5,{a:'l'});
@@ -884,19 +918,20 @@ function montage(D,cw,ch){const e=[],sW=100,sH=100*clamp(D.H/D.W,.28,.45),g=16;l
  const f=Q(sW/2,0,0);Tx(e,f[0],f[1]-2.2,`LARG. ${f0(D.W)}`,1.6,{l:'COTA'});
  const l0=Q(0,0,zT+7),l1=Q(0,tD,zT+7);Tx(e,(l0[0]+l1[0])/2-1,(l0[1]+l1[1])/2+1.6,`COMPR. TOTAL ${f0(D.L)}`,1.6,{r:30,l:'COTA'});
  const h=Q(0,0,sH/2);Tx(e,h[0]-1.6,h[1],`ALT. ${f0(D.H)}`,1.5,{r:90,l:'COTA'});
- const b=bb(e);Tx(e,b.x+b.w/2,b.y-3.4,'VISTA DE MONTAGEM - SEM ESCALA',1.9);return e}
+ const b=bb(e);Tx(e,b.x+b.w/2,b.y-3.4,'VISTA DE MONTAGEM - PROPORCIONAL',1.9);return e}
 
 
 function parts(o=opts()){const S=sheetsAvail(),D=geo(o),A=[];const ch=P.ch+' GALV.';
+ const KC=(cw,c)=>Math.min(...[[D.W,D.mono?D.L:D.a,D.H,0],...(!D.mono&&D.nC?[[D.W,D.b,D.H,0]]:[]),[D.Wt,D.Lt,D.s,1]].map(([w,d,h,t])=>{const q=sch(w,d,h,t);return Math.min(c===undefined?1e9:cw/(q.sW+q.sD*DP*C30),c/(q.sH+q.sD*DP*.5))}));
  const add=p=>{const fl=p.flat();p.area=polyArea(fl.e[0].p);p.bl=[fl.w,fl.h];p.sheet=sheetFor(S,fl.w,fl.h);const t=THK[P.ch];p.kg=t?p.q*p.area*t*7.85e-6:null;A.push(p)};
  if(D.mono)add({id:'inf',nm:'Peça inferior',sh:'INFERIOR',ds:'fundo + 4 paredes, cantos soldados',q:1,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)}`,flat:()=>flatInf(D),
-  iso:(cw,ch_)=>isoPiece({kind:'inf',W:D.W,D:D.L,H:D.H,f:0,mat:ch,cw,ch:ch_,title:'1 peça - Inferior'})});
+  iso:(cw,ch_)=>isoPiece({kind:'inf',W:D.W,D:D.L,H:D.H,f:0,mat:ch,cw,ch:ch_,kc:KC(cw,ch_),title:'1 peça - Inferior'})});
  else{add({id:'lat',nm:'Peça lateral',sh:'LATERAL',ds:'fundo + 3 paredes, aberta na emenda',q:2,dim:`${f0(D.W)} × ${f0(D.a)} × ${f0(D.H)} · aba ${f0(D.f)}`,flat:()=>flatLat(D),
-  iso:(cw,ch_)=>isoPiece({kind:'lat',W:D.W,D:D.a,H:D.H,f:D.f,mat:ch,cw,ch:ch_,title:'2 peças - Lateral'})});
+  iso:(cw,ch_)=>isoPiece({kind:'lat',W:D.W,D:D.a,H:D.H,f:D.f,mat:ch,cw,ch:ch_,kc:KC(cw,ch_),title:'2 peças - Lateral'})});
  if(D.nC>0)add({id:'cen',nm:'Peça central',sh:'CENTRAL',ds:'fundo + 2 paredes, aberta nas duas emendas',q:D.nC,dim:`${f0(D.W)} × ${f0(D.b)} × ${f0(D.H)} · abas ${f0(D.f)}`,flat:()=>flatCen(D),
-  iso:(cw,ch_)=>isoPiece({kind:'cen',W:D.W,D:D.b,H:D.H,f:D.f,mat:ch,cw,ch:ch_,title:`${D.nC} ${D.nC>1?'peças':'peça'} - Central`})})}
+  iso:(cw,ch_)=>isoPiece({kind:'cen',W:D.W,D:D.b,H:D.H,f:D.f,mat:ch,cw,ch:ch_,kc:KC(cw,ch_),title:`${D.nC} ${D.nC>1?'peças':'peça'} - Central`})})}
  add({id:'tam',nm:'Tampa',sh:'TAMPA',ds:'chapa com aba dobrada nos 4 lados',q:1,dim:`${f0(D.Wt)} × ${f0(D.Lt)} · aba ${f0(D.s)}`,flat:()=>flatTam(D),
-  iso:(cw,ch_)=>isoPiece({kind:'tam',W:D.Wt,D:D.Lt,H:D.s,mat:ch,cw,ch:ch_,title:'1 peça - Tampa'})});
+  iso:(cw,ch_)=>isoPiece({kind:'tam',W:D.Wt,D:D.Lt,H:D.s,mat:ch,cw,ch:ch_,kc:KC(cw,ch_),title:'1 peça - Tampa'})});
  return{S,D,A}}
 
 /* ---------- plano de corte (encaixe em faixas) ---------- */
@@ -950,7 +985,7 @@ function isoSheet(D,sel,PL){const e=[];
  place(e,montage(D,120,48),148,136,286,193);
  const L=[`TANQUE ${f0(D.W)} (LARG.) x ${f0(D.L)} (COMPR.) x ${f0(D.H)} (ALT.) mm - MEDIDAS EXTERNAS`,`VOLUME ÚTIL APROX. ${fm(D.Vu)} LITROS (INTERNO, ATÉ A TAMPA) - CHAPA ${P.ch} GALVANIZADA (${String(THK[P.ch]||'').replace('.',',')} mm)`,
   D.mono?`PEÇAS: 1 INFERIOR + 1 TAMPA - TAMPA COM ABA ${f0(D.s)} mm`:`PEÇAS: 2 LATERAIS${D.nC?` + ${D.nC} CENTRA${D.nC>1?'IS':'L'}`:''} + 1 TAMPA - ABAS ${f0(D.f)} mm`,
-  `PESO DAS CHAPAS APROX. ${fm(TOTKG)} kg`+(PL.sheets.length?` - CORTE: ${PL.sum.replace(/×/g,'x')}`:''),'PERSPECTIVAS SEM ESCALA: ABAS E DOBRAS AMPLIADAS PARA VISUALIZAÇÃO.'];
+  `PESO DAS CHAPAS APROX. ${fm(TOTKG)} kg`+(PL.sheets.length?` - CORTE: ${PL.sum.replace(/×/g,'x')}`:''),'PERSPECTIVAS PROPORCIONAIS ÀS MEDIDAS; SÓ AS ABAS FORAM AMPLIADAS PARA VISUALIZAÇÃO.'];
  L.forEach((t,i)=>Tx(e,152,128-i*2.8,t,1.55,{a:'l'}));
  return e}
 
@@ -990,7 +1025,7 @@ function cutLayout(PL){const E=[];let ox=0;PL.sheets.forEach((sh,i)=>{rect(E,ox,
 let M;
 function build(){const{S,D,A}=parts();TOTKG=A.reduce((s,p)=>s+(p.kg||0),0);const PL=pack(A,S,Math.max(0,n('gap')));const LM=limits(S,D);const C=checksOf(D,A,PL,LM,S);
  const sel=A.filter(p=>!OFF.has(p.id)),sheets=[];
- if(SHON.iso&&sel.length)sheets.push({t:`PEÇAS PARA CORTE E DOBRA (SEM ESCALA) - TANQUE ${f0(D.W)} x ${f0(D.L)} x ${f0(D.H)}`,e:isoSheet(D,sel,PL),esc:'S/E'});
+ if(SHON.iso&&sel.length)sheets.push({t:`PEÇAS PARA CORTE E DOBRA (PROPORCIONAL) - TANQUE ${f0(D.W)} x ${f0(D.L)} x ${f0(D.H)}`,e:isoSheet(D,sel,PL),esc:'S/E'});
  if(SHON.plan&&sel.length){const r=flatSheet(D,sel);sheets.push({t:'PLANIFICAÇÃO - BLANKS PARA CORTE',e:r.e,esc:'1:'+r.s})}
  if(SHON.corte)for(let i=0;i<cutList(PL).length;i+=4){const r=cutSheet(PL,i);sheets.push({t:`PLANO DE CORTE NAS CHAPAS - ${PL.sum?PL.sum.replace(/×/g,'x'):'SEM CHAPA'}${PL.unfit.length?` - ${PL.unfit.length} PEÇA(S) NÃO CABE(M)`:''}`,e:r.e,esc:'1:'+r.s})}
  if(!sheets.length)sheets.push({t:'NENHUMA FOLHA SELECIONADA',e:[],esc:'S/E'});
