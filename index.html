@@ -464,14 +464,10 @@ function skP6(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,q=3.5;
  Tx(e,W/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));return e}
 function pxSk(segs,labs,o_s){/* croqui copiado do desenho de referência (coordenadas em px, y para baixo) */const e=[],s=o_s||.07,X=x=>x*s,Y=y=>-y*s;
  segs.forEach(q=>Ln(e,X(q[0]),Y(q[1]),X(q[2]),Y(q[3])));labs.forEach(([x,y,t,h,r,l])=>Tx(e,X(x),Y(y),t,h,{r:r||0,l:l||'COTA'}));return e}
-function skP7(o){/* canto traseiro em escala: fundo de frente (w x h), lateral recuando a 45° (2x trasD) */
- const e=[],w=ks(o.w),h=ks(o.h),q=Math.max(1.5,o.d*KS*.53),g=2.2,d=1.7,t=2.1;
- rect(e,0,0,w,h);Ln(e,0,h,q,h+q);Ln(e,0,0,q,q);rect(e,q,q,q+g,h+q);
- const xi=q+g-(q-d);Ln(e,q+g,h+q,xi,h+d);Ln(e,xi,h+d,w+d+t,h+d);Ln(e,q+g,q,xi,d);Ln(e,xi,d,w+d+t,d);
- Ln(e,w,h,w+d,h+d);Ln(e,w+d,h+d,w+d,d);Ln(e,w,0,w+d,d);Ln(e,w+d+t,d,w+d+t,h+d);
- Tx(e,(w+q)/2,h+q+3.2,o.title,2);Tx(e,q+g/2,h+q+1.3,'44',1.4,{l:'COTA'});Tx(e,q/2-1.4,h+q/2+1.4,o.sT,1.5,{r:45,l:'COTA'});
- Tx(e,w+d+t+.8,h+d-1.3,'30',1.4,{a:'l',l:'COTA'});Tx(e,-1.8,h/2,f0(o.h),1.6,{r:90,l:'COTA'});Tx(e,w/2,-2,f0(o.w),1.6,{l:'COTA'});Tx(e,w+d+.6,-.6,'44',1.4,{a:'l',l:'COTA'});
- Tx(e,w/2,h*.62,o.mat,1.6,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,(w+q)/2,-4.4-i*2.3,t,1.6));return e}
+function skP7(o){/* forma do desenho de referência (Marcos): fundo de frente, lateral em diagonal "2x 460" */
+ const e=pxSk([[70,340,418,340],[418,340,418,628],[418,628,70,628],[70,628,70,340],[70,340,330,85],[330,85,378,85],[330,85,330,385],[378,85,378,385],[330,385,378,385],[378,85,150,305],[150,305,500,305],[330,385,70,628],[378,385,170,590],[170,590,500,590],[500,305,500,590],[418,340,455,305],[455,305,455,590],[418,628,455,590]],
+ [[195,92,o.title,2,0,'TEXTO'],[354,70,'44',1.5],[188,198,o.sT,1.6,45],[480,325,'30',1.5],[44,484,f0(o.h),1.6,90],[248,650,f0(o.w),1.6],[446,612,'44',1.5],[155,430,o.mat,1.6,60,'MAT']],.07);
+ (o.lines||[]).forEach((t,i)=>Tx(e,258*.07,-690*.07-i*2.3,t,1.6));return e}
 function sk1B(o){/* lateral da canoa em escala: frente (canH) à esquerda, fundo (H) à direita, dobra 44 + 25 descendo além da borda */
  const e=[],T=ks(o.top),H=ks(o.H),D=(o.H-o.canH)*KS,f=2.6,a=1,r=2.2;
  const P=[[0,D],[0,H],[T,H],[T,0]];Pl(e,P,1);Pl(e,P.map(([x,y])=>[x+f,y+f]),1);P.forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
