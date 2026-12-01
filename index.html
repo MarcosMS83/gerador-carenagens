@@ -409,7 +409,7 @@ function bb(E){let a=1e9,b=1e9,c=-1e9,d=-1e9;const ad=(x,y)=>{a=Math.min(a,x);b=
    for(const[u,v]of[[-ax*w,-ay*o.h],[w-ax*w,-ay*o.h],[-ax*w,o.h-ay*o.h],[w-ax*w,o.h-ay*o.h]])ad(o.x+u*cs-v*sn,o.y+u*sn+v*cs)}else o.p.forEach(p=>ad(p[0],p[1]))}
  return{x:a,y:b,w:c-a,h:d-b}}
 function arw(e,x,y,ang,l='COTA'){const L=1.5,w=.32,c=Math.cos(ang),s=Math.sin(ang),bx=x-L*c,by=y-L*s;Sd(e,[[x,y],[bx-w*s,by+w*c],[bx+w*s,by-w*c]],l)}
-function dimH(e,x1,x2,yR,yD,txt,h=1.8){if(x1>x2)[x1,x2]=[x2,x1];const s=Math.sign(yD-yR)||1;Ln(e,x1,yR+s*.8,x1,yD+s*1,'COTA');Ln(e,x2,yR+s*.8,x2,yD+s*1,'COTA');Ln(e,x1,yD,x2,yD,'COTA');arw(e,x1,yD,Math.PI);arw(e,x2,yD,0);Tx(e,(x1+x2)/2,yD+.6,txt,h,{v:'b',l:'COTA'})}
+function dimH(e,x1,x2,yR,yD,txt,h=1.8){if(x1>x2)[x1,x2]=[x2,x1];const s=Math.sign(yD-yR)||1;Ln(e,x1,yR+s*.8,x1,yD+s*1,'COTA');Ln(e,x2,yR+s*.8,x2,yD+s*1,'COTA');Ln(e,x1,yD,x2,yD,'COTA');arw(e,x1,yD,Math.PI);arw(e,x2,yD,0);if(txt&&x2-x1<tw(txt,h)+1.5)Tx(e,x1-1,yD+.6,txt,h,{a:'r',v:'b',l:'COTA'});else Tx(e,(x1+x2)/2,yD+.6,txt,h,{v:'b',l:'COTA'})}
 function dimV(e,y1,y2,xR,xD,txt,h=1.8){if(y1>y2)[y1,y2]=[y2,y1];const s=Math.sign(xD-xR)||1;Ln(e,xR+s*.8,y1,xD+s*1,y1,'COTA');Ln(e,xR+s*.8,y2,xD+s*1,y2,'COTA');Ln(e,xD,y1,xD,y2,'COTA');arw(e,xD,y1,-Math.PI/2);arw(e,xD,y2,Math.PI/2);Tx(e,xD-.6,(y1+y2)/2,txt,h,{v:'b',r:90,l:'COTA'})}
 
 /* ---------- croquis das peças (estilo do projeto) ---------- */
@@ -560,7 +560,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  const tx=canC*.3,td=n('tuboD');rect(e,X(tx),Y(yt),X(tx+td),Y(yt+150),V);Ln(e,X(tx-20),Y(yt+170),X(tx+td+30),Y(yt+230),V);
  rect(e,X(b0),Y(yb),X(top+L),Y(yt),V);
  let x=b0;Ln(e,X(x+40),Y(yb),X(x+40),Y(yt),V);x+=40;
- const zone=(x1,lbl5)=>{rect(e,X(x1),Y(yt-n('batH')),X(x1+D.vao),Y(yt),V);rect(e,X(x1),Y(yb),X(x1+D.vao),Y(yb+n('batH')),V);Tx(e,X(x1+D.vao/2),Y(yt-n('batH')/2),'PEÇA 4',1.8);Tx(e,X(x1+D.vao/2),Y(yb+n('batH')/2),'PEÇA 4',1.8);Tx(e,X(x1+D.vao/2),Y(yb+H/2),'PEÇA 5',2.2)};
+ const zone=(x1,lbl5)=>{rect(e,X(x1),Y(yt-n('batH')),X(x1+D.vao),Y(yt),V);rect(e,X(x1),Y(yb),X(x1+D.vao),Y(yb+n('batH')),V);Tx(e,X(x1+D.vao/2),Y(yt-n('batH')/2),'PEÇA 4',1.8);Tx(e,X(x1+D.vao/2),Y(yb+n('batH')/2),'PEÇA 4',1.8);const fg=n('folga')/2;rect(e,X(x1+fg),Y(yb+n('batH')+fg),X(x1+D.vao-fg),Y(yt-n('batH')-fg),V);Tx(e,X(x1+D.vao/2),Y(yb+H/2)+1.6,'PEÇA 5',2.2);Tx(e,X(x1+D.vao/2),Y(yb+H/2)-1.8,`PORTA ${f0(D.doorW)} x ${f0(D.doorH)}`,1.3,{l:'COTA'})};
  zone(x);x+=D.vao;rect(e,X(x),Y(yb),X(x+n('batC')),Y(yt),V);Tx(e,X(x+n('batC')/2),Y(yb+H/2),'PEÇA 6',1.8,{r:90});x+=n('batC');zone(x);x+=D.vao;
  Tx(e,X(x+n('trasD')/2),Y(yb+H/2),'PEÇA 7',1.8,{r:90});
  Tx(e,X(top*.45),Y(yt-n('canH')*.35),'PEÇA 1',2.2);
@@ -569,7 +569,9 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  dimH(e,X(0),X(canC),Y(yt),Y(yt)+4,f0(canC),1.6);
   dimV(e,Y(yt-n('canH')),Y(yt),X(0),X(0)-4,f0(n('canH')));
  dimV(e,Y(yb),Y(yt),X(top+L),X(top+L)+4,f0(H));dimV(e,Y(0),Y(yb),X(top+L),X(top+L)+4,f0(Hb),1.5);
- dimH(e,X(b0),X(top+L),Y(0),Y(0)-4,f0(L));dimH(e,X(b0+40),X(b0+40+D.vao),Y(yb+n('batH')),Y(yb+n('batH'))+3,f0(D.vao),1.5);
+ {let xc=b0;[[40,'40'],[D.vao,f0(D.vao)],[n('batC'),f0(n('batC'))],[D.vao,f0(D.vao)],[n('trasD'),f0(n('trasD'))]].forEach(([w,t])=>{dimH(e,X(xc),X(xc+w),Y(0),Y(0)-4,t,1.5);xc+=w});
+ ['PEÇA 2','VÃO PEÇA 4/5','PEÇA 6','VÃO PEÇA 4/5','PEÇA 7'].forEach((t,i)=>{const xs=[b0,b0+40,b0+40+D.vao,b0+40+D.vao+n('batC'),b0+40+2*D.vao+n('batC'),b0+L];if(i==0)return;Tx(e,X((xs[i]+xs[i+1])/2),Y(0)-6.3,t,1.2,{l:'COTA'})})}
+ dimH(e,X(b0),X(top+L),Y(0),Y(0)-10,f0(L)+'  (= 40 + '+f0(D.vao)+' + '+f0(n('batC'))+' + '+f0(D.vao)+' + '+f0(n('trasD'))+')');dimH(e,X(b0+40),X(b0+40+D.vao),Y(yb+n('batH')),Y(yb+n('batH'))+3,f0(D.vao),1.5);
  dimV(e,Y(yb+n('batH')),Y(yt-n('batH')),X(b0+40+D.vao),X(b0+40+D.vao)-3,f0(H-2*n('batH')),1.5);
  Tx(e,X(tx)-1,Y(yt)+1.5,'ESCAPE Ø'+f0(td),1.3,{a:'r'});
  if(n('canH')>H||n('canH')<=0)Pl(e,[[X(0),Y(yt-n('canH'))],[X(0),Y(yt)],[X(top),Y(yt)],[X(top),Y(yb)]],1,'ERRO');
