@@ -440,7 +440,7 @@ function skPan(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,r=o.ret===false?0:1.8;
  (o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));
  return e}
 function zFl(e,x,y1,y2,r,dir){/* dobra de 44 com retorno de 25 (plano perpendicular) */Ln(e,x,y1,x,y2);const d=r*dir;Pl(e,[[x,y1],[x,y2],[x+d,y2+d],[x+d,y1+d]],1)}
-function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh),D=dr*KS,f=3,a=1.8,r=2.8,dir=o.mir?-1:1;
+function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh),D=dr*KS,f=3,a=1.8,r=2.8,dir=1;
  const P=[[0,D],[0,H],[T,H],[T,0]];Pl(e,P,1);Pl(e,P.map(([x,y])=>[x+f,y+f]),1);P.forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
  zFl(e,f+a,D+f-D*a/T,H+f,r,dir);
  Tx(e,T/2+f/2,H+f+r+3.2,o.title,2);Tx(e,-1.8,(D+H)/2,f0(o.canH),1.6,{r:90,l:'COTA'});Tx(e,T/2+f,H-1.6,f0(top),1.4,{l:'COTA'});
@@ -450,7 +450,7 @@ function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh)
  Tx(e,f/2-1.7,H+f/2+1,'40',1.3,{l:'COTA'});Tx(e,T+f+.8,1.5,'40',1.3,{a:'l',l:'COTA'});
  Tx(e,f+a/2,H+f+1.2,'44',1.2,{l:'COTA'});
  if(dir>0)Tx(e,f+a+r/2,H+f+r+1.4,'25',1.3,{l:'COTA'});else Tx(e,f+a-r-.4,D+f-r-.6,'25',1.3,{a:'r',l:'COTA'});
- Tx(e,T/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,T/2,-3-i*2.3,t,1.6));return e}
+ Tx(e,T/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,T/2,-3-i*2.3,t,1.6));return o.mir?mirKeep(e,(T+f)/2):e}
 function skP2(o){/* forma do desenho de referência (Marcos): caixa com dobra 44 + retorno 25 na esquerda e retorno 25 na direita */
  const e=pxSk([[45,170,390,170],[390,170,390,560],[390,560,45,560],[45,560,45,170],[125,90,470,90],[470,90,470,485],[470,485,125,485],[125,485,125,90],[45,170,125,90],[390,170,470,90],[390,560,470,485],[45,560,125,485],
   [175,90,175,485],[175,90,235,30],[235,30,235,420],[235,420,175,485],[425,135,425,485]],
@@ -517,7 +517,7 @@ function calc(){const W=n('Wcar'),L=n('L'),H=HH(),vao=(L-40-n('batC')-n('trasD')
 function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=(w,h,d,r)=>[w+2*(d+r),h+2*(d+r)];
  const G1='Carenagem – corte e dobra',G2='Teto, fundo e acabamentos',G3='Venezianas',G4='Base e içamento';
  add({id:'p1a',g:G1,pc:'PEÇA 1A',nm:'Lateral da canoa (esq.)',q:1,mat:ch,dim:`${f0(D.top)} × ${f0(CANH())}/${f0(D.H)} · dobras 40, 44 + 25`,bl:[D.top+130,D.H+130],sk:()=>skCanoa({top:D.top,H:D.H,canH:CANH(),aba:n('canAba'),incl:D.incl,angT:Math.round(D.ang)+'°',mat:ch,title:'PEÇA 1A',lines:['CANOA DA FRENTE']})});
- add({id:'p1b',g:G1,pc:'PEÇA 1B',nm:'Lateral da canoa (dir.)',q:1,mat:ch,dim:`${f0(D.top)} × ${f0(CANH())}/${f0(D.H)} · dobras 40, 44 + 25`,bl:[D.top+130,D.H+130],sk:()=>sk1B({top:D.top,H:D.H,canH:CANH(),mat:ch,title:'PEÇA 1B'})});
+ add({id:'p1b',g:G1,pc:'PEÇA 1B',nm:'Lateral da canoa (dir.)',q:1,mat:ch,dim:`${f0(D.top)} × ${f0(CANH())}/${f0(D.H)} · dobras 40, 44 + 25`,bl:[D.top+130,D.H+130],sk:()=>skCanoa({top:D.top,H:D.H,canH:CANH(),aba:n('canAba'),incl:D.incl,angT:Math.round(D.ang)+'°',mat:ch,title:'PEÇA 1B',mir:true})});
  add({id:'p2',g:G1,pc:'PEÇA 2',nm:'Divisória do radiador',q:2,mat:ch,dim:`${f0(D.p2w)} × ${f0(D.H)} · dobras 40, 44 + 25, retorno 25`,bl:[D.p2w+40+44+25+25,D.H+130],sk:()=>skP2({w:D.p2w,h:D.H,title:'PEÇA 2',wT:f0(D.p2w),hT:f0(D.H),mat:ch,lines:['2 Peças']})});
  add({id:'p3a',g:G1,pc:'PEÇA 3A',nm:'Encaixe da colmeia (cima)',q:1,mat:ch,dim:`${f0(n('colW'))} × ${f0(D.c3t)}`,bl:pan(n('colW'),D.c3t,40,25),sk:()=>skPan({w:n('colW'),h:D.c3t,title:'PEÇA 3A',wT:f0(n('colW')),hT:[f0(D.c3t)],dT:'40',rT:'25',mat:ch,lines:['1 Peça']})});
  add({id:'p3b',g:G1,pc:'PEÇA 3B',nm:'Encaixe da colmeia (baixo)',q:1,mat:ch,dim:`${f0(n('colW'))} × ${f0(D.c3b)}`,bl:pan(n('colW'),D.c3b,40,25),sk:()=>skPan({w:n('colW'),h:D.c3b,title:'PEÇA 3B',wT:f0(n('colW')),hT:[f0(D.c3b)],dT:'40',rT:'25',mat:ch,lines:['1 Peça']})});
@@ -616,7 +616,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  return{e,esc:`1:${s} / 1:${s2}`}}
 const fd=v=>String(Math.round(v*100)/100).replace('.',',');
 function dimIn(e,x1,x2,y,txt,h=1.3){Ln(e,x1,y,x2,y,'COTA');arw(e,x1,y,Math.PI);arw(e,x2,y,0);Tx(e,(x1+x2)/2,y+.5,txt,h,{v:'b',l:'COTA'})}
-function mirKeep(E,cx){/* espelha a vista (traseira à direita) mantendo a leitura dos textos */return E.map(o=>{if(o.t=='l')return{...o,x1:2*cx-o.x1,x2:2*cx-o.x2};if(o.t=='t'){let x=2*cx-o.x;if(o.r==90&&o.v=='b')x-=1.2;return{...o,x,a:o.a=='l'?'r':o.a=='r'?'l':o.a}}return{...o,p:o.p.map(([x,y])=>[2*cx-x,y])}})}
+function mirKeep(E,cx){/* espelha a vista (traseira à direita) mantendo a leitura dos textos */return E.map(o=>{if(o.t=='l')return{...o,x1:2*cx-o.x1,x2:2*cx-o.x2};if(o.t=='t'){let x=2*cx-o.x;if(o.r==90&&o.v=='b')x-=1.2;return{...o,x,r:(o.r&&Math.abs(o.r)!=90)?-o.r:o.r,a:o.a=='l'?'r':o.a=='r'?'l':o.a}}return{...o,p:o.p.map(([x,y])=>[2*cx-x,y])}})}
 function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),g=n('posG');
  const s=pickEsc(262,140,L,Hb+H+120),k=1/s,ox=148.5-L*k/2,oy=52;const X=x=>ox+x*k,Y=y=>oy+(y+110)*k;
  rect(e,X(0),Y(0),X(L),Y(Hb),V);
