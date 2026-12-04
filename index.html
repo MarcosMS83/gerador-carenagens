@@ -442,7 +442,7 @@ function skPan(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,r=o.ret===false?0:1.8;
 function zFl(e,x,y1,y2,r,dir){/* dobra de 44 com retorno de 25 (plano perpendicular) */Ln(e,x,y1,x,y2);const d=r*dir;Pl(e,[[x,y1],[x,y2],[x+d,y2+d],[x+d,y1+d]],1)}
 function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh),D=dr*KS,f=3,a=1.8,r=2.8,dir=o.mir?-1:1;
  const P=[[0,D],[0,H],[T,H],[T,0]];Pl(e,P,1);Pl(e,P.map(([x,y])=>[x+f,y+f]),1);P.forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
- zFl(e,f+a,D+f+a*.4,H+f,r,dir);
+ zFl(e,f+a,D+f-D*a/T,H+f,r,dir);
  Tx(e,T/2+f/2,H+f+r+3.2,o.title,2);Tx(e,-1.8,(D+H)/2,f0(o.canH),1.6,{r:90,l:'COTA'});Tx(e,T/2+f,H-1.6,f0(top),1.4,{l:'COTA'});
  Tx(e,T+f+1.8,H/2,'1x'+f0(Hh),1.6,{r:90,l:'COTA'});
  const ang=Math.atan2(-D,T)*180/Math.PI;Tx(e,T/2-1.4,D/2-1.6,o.incl.toFixed(1).replace('.',','),1.4,{r:ang,l:'COTA'});
