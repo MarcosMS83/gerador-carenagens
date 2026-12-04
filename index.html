@@ -475,6 +475,15 @@ function sk1B(o){/* lateral da canoa em escala: frente (canH) à esquerda, fundo
  Tx(e,T/2+f/2,H+f+3,o.title,2);Tx(e,-1.8,(D+H)/2,f0(o.canH),1.6,{r:90,l:'COTA'});Tx(e,T/2+f,H-1.4,f0(o.top),1.3,{l:'COTA'});Tx(e,T+f+1.8,H/2,'1x'+f0(o.H),1.6,{r:90,l:'COTA'});
  Tx(e,-1,H+f/2+.8,'40',1.3,{r:60,l:'COTA'});Tx(e,f/2+.6,H+.9,'44',1,{l:'COTA'});Tx(e,xa+r/2+.6,y2-1.4,'25',1.3,{r:75,l:'COTA'});Tx(e,T+f/2+1.2,-.6,'40',1.3,{r:60,l:'COTA'});
  Tx(e,T*.55,H*.6,o.mat,1.6,{r:60,l:'MAT'});return e}
+function arcA(e,cx,cy,r,a1,a2,l='COTA'){const p=[];for(let i=0;i<=16;i++){const a=(a1+(a2-a1)*i/16)*Math.PI/180;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}Pl(e,p,0,l)}
+function skPe(){/* pé da carenagem: fundo 150, abas inclinadas a 120° com 100 de altura, 4x70 */
+ const dx=100/Math.tan(Math.PI/3),Wt=150+2*dx,k=24/Wt,P=[[0,100],[dx,0],[dx+150,0],[Wt,100]].map(([x,y])=>[x*k,y*k]),e=[];Pl(e,P,0);
+ dimH(e,P[1][0],P[2][0],0,-2.6,'150',1.6);dimV(e,0,P[3][1],P[3][0],P[3][0]+2.6,'100',1.5);arcA(e,P[1][0],P[1][1],3.2,0,120);Tx(e,P[1][0]+2.6,P[1][1]+3.6,'120°',1.4,{a:'l',l:'COTA'});
+ Tx(e,Wt*k*.62,P[3][1]*.75,'#3/16',1.6,{l:'MAT'});['4X70','PÉ DA CARENAGEM'].forEach((t,i)=>Tx(e,Wt*k/2,-6-i*2.3,t,1.6));return e}
+function skAcab(){/* acabamento do pé: trapézio base 147, altura 105, lados a 120° com a base */
+ const dx=105/Math.tan(Math.PI/3),Wt=147+2*dx,k=24/Wt,P=[[dx,0],[dx+147,0],[Wt,105],[0,105]].map(([x,y])=>[x*k,y*k]),e=[];Pl(e,P,1);
+ dimH(e,P[0][0],P[1][0],0,-2.6,'147',1.6);dimV(e,0,P[2][1],P[0][0],-2.4,'105',1.5);arcA(e,P[1][0],P[1][1],3.2,60,180);Tx(e,P[1][0]+2.2,P[1][1]+1.2,'120°',1.4,{a:'l',l:'COTA'});
+ Tx(e,Wt*k/2,P[2][1]*.5,'#3/16',1.6,{l:'MAT'});['4X','ACABAMENTO PÉ DA CARENAGEM'].forEach((t,i)=>Tx(e,Wt*k/2,-6-i*2.3,t,1.6));return e}
 function skCart(o){/* cartola: perfil aberto embaixo (∩) com comprimento 50 */const e=[],k=Math.min(18/o.w,13/o.h),W=o.w*k,H=o.h*k,f=3.5,t=.7;
  const U=(dx,dy)=>Pl(e,[[dx,dy],[dx,H+dy],[W+dx,H+dy],[W+dx,dy]],0);U(0,0);U(f,f);Pl(e,[[t,0],[t,H-t],[W-t,H-t],[W-t,0]],0);Ln(e,0,0,t,0);Ln(e,W-t,0,W,0);
  [[0,0],[0,H],[W,H],[W,0]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
@@ -535,8 +544,8 @@ function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=
  add({id:'pm',g:G4,pc:'BASE',nm:'Pé do motor',q:2,mat:'#1/4',dim:`U 120×${f0(n('peMotH'))} · comp 84`,bl:[120+2*n('peMotH'),84],sk:()=>skProf({segs:[[n('peMotH'),90,f0(n('peMotH'))],[120,0,'120'],[n('peMotH'),-90,'']],mat:'#1/4',lines:['2x Compr. 84','PÉ MOTOR']})});
  add({id:'gv',g:G4,pc:'IÇAM.',nm:'Gancho vertical (ITE 4.2)',q:2,mat:gv,dim:`U 90 larg. × 40 alt. · comp ${f0(n('Hb')+D.H-40)} (base+carenagem − 40)`,bl:[170,n('Hb')+D.H-40],sk:()=>skProf({segs:[[40,90,'40'],[90,0,'90'],[40,-90,'']],mat:gv,title:'GANCHO VERTICAL',lines:['2X COMP '+f0(n('Hb')+D.H-40)]})});
  add({id:'gh',g:G4,pc:'IÇAM.',nm:'Gancho horizontal (ITE 4.3)',q:1,mat:gh,dim:`U vão interno 95 × 90 alt. · comp ${f0(D.W-150)}`,bl:[275+2*(THK[gh]||0),D.W-150],sk:()=>{const t=THK[gh]||0;const e=skProf({segs:[[90,90,'90'],[95+2*t,0,'95 (vão interno)'],[90,-90,'']],mat:gh,title:'GANCHO HORIZONTAL',lines:['1X COMP '+f0(D.W-150)]});return e}});
- add({id:'ac',g:G4,pc:'BASE',nm:'Acabamento pé da carenagem',q:6,mat:'#3/16',dim:'147 × 105',bl:[147,105],sk:()=>{const e=[];Pl(e,[[0,6],[22,6],[17,0],[5,0]],1);Tx(e,11,3,'#3/16',1.3,{l:'MAT'});Tx(e,-1,6,'105',1.5,{a:'r',l:'COTA'});Tx(e,11,-2.4,'6x147',1.8);Tx(e,11,-4.6,'ACABAMENTO PÉ DA CARENAGEM',1.3);return e}});
- add({id:'pc',g:G4,pc:'BASE',nm:'Pé da carenagem',q:6,mat:'#3/16',dim:'150 × 100',bl:[150,100],sk:()=>{const e=[];Pl(e,[[0,6],[3,0],[17,0],[20,6]],0);Ln(e,0,6,20,6);Tx(e,10,3,'#3/16',1.3,{l:'MAT'});Tx(e,21,5,'100',1.5,{a:'l',l:'COTA'});Tx(e,10,-2.2,'150',1.6,{l:'COTA'});Tx(e,10,-4.4,'6x70',1.8);Tx(e,10,-6.6,'PÉ DA CARENAGEM',1.3);return e}});
+ add({id:'ac',g:G4,pc:'BASE',nm:'Acabamento pé da carenagem',q:4,mat:'#3/16',dim:'trapézio: base 147, altura 105, lados a 120° (topo ≈ 268)',bl:[268,105],sk:()=>skAcab()});
+ add({id:'pc',g:G4,pc:'BASE',nm:'Pé da carenagem',q:4,mat:'#3/16',dim:'fundo 150, abas a 120° com 100 de altura · comp 70',bl:[381,70],sk:()=>skPe()});
  A.forEach(p=>{const t=THK[(p.mat||'').split(' ')[0]];p.kg=p.bl&&t?p.q*p.bl[0]*p.bl[1]*t*7.85e-6:null});
  return{D,A}}
 
@@ -603,7 +612,7 @@ function mirKeep(E,cx){/* espelha a vista (traseira à direita) mantendo a leitu
 function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),g=n('posG');
  const s=pickEsc(262,140,L,Hb+H+120),k=1/s,ox=148.5-L*k/2,oy=52;const X=x=>ox+x*k,Y=y=>oy+(y+110)*k;
  rect(e,X(0),Y(0),X(L),Y(Hb),V);
- [.137,.45,.763].forEach(f=>{const c=L*f;Pl(e,[[X(c-75),Y(0)],[X(c+75),Y(0)],[X(c+45),Y(-100)],[X(c-45),Y(-100)]],1,V);Ln(e,X(c),Y(-112),X(c),Y(-88),'EIXO')});
+ {const dx=105/Math.tan(Math.PI/3),tw2=(147+2*dx)/2;[.2,.8].forEach(f=>{const c=L*f;Pl(e,[[X(c-tw2),Y(0)],[X(c+tw2),Y(0)],[X(c+73.5),Y(-105)],[X(c-73.5),Y(-105)]],1,V);Ln(e,X(c),Y(-117),X(c),Y(-93),'EIXO')});dimH(e,X(0),X(L*.2),Y(-105),Y(-105)-3,fd(L*.2)+' (0,2 x C)',1.3);dimH(e,X(L*.8),X(L),Y(-105),Y(-105)-3,fd(L*.2)+' (0,2 x C)',1.3)};
  rect(e,X(0),Y(Hb),X(35),Y(Hb+H),V);
  {const dh=Math.min(n('divGerH'),H),x1=L-n('trasD'),yt=Hb+H;rect(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),V);Ln(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),'EIXO');Ln(e,X(x1),Y(yt),X(x1+40),Y(yt-dh),'EIXO');Tx(e,X(x1)-1.6,Y(yt-dh/2),'PEÇA 10',1.4,{r:90});Ln(e,X(0),Y(yt),X(L),Y(yt),'EIXO');Tx(e,X(L*.3),Y(yt)+1.2,'TETO DA CARENAGEM',1.3,{v:'b'});dimV(e,Y(yt-dh),Y(yt),X(x1+40),X(x1+40)+3,f0(n('divGerH')),1.2);dimH(e,X(x1),X(L),Y(yt),Y(yt)+3,f0(n('trasD')),1.2)}
  [-20,0,20].forEach(d=>Ln(e,X(g+d),Y(0),X(g+d),Y(Hb+H-40),V));
@@ -614,7 +623,7 @@ function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt')
  [p1,p2].forEach((c,i)=>{let y=Hb;const sd=i?1:0;y=blk(c,y,170,n('cartMot'),'170',sd?1:0,sd?fd(n('cartMot')):'');y=blk(c,y,150,n('travMot'),'150',sd?1:0,sd?fd(n('travMot')):'');y=blk(c,y,130,n('peMotH'),'130',sd?1:0,sd?fd(n('peMotH')):'');cox(c,y)});
  Tx(e,X(pA),Y(Hb+n('cartAlt')+n('travAlt')+n('coxH')+n('mancH'))+3,'ALTERNADOR',1.5);Tx(e,X((p1+p2)/2),Y(Hb+n('cartMot')+n('travMot')+n('peMotH')+n('coxH'))+3,'MOTOR',1.5);
  Tx(e,X(g+20)+1.8,Y(Hb+H*.6),'GANCHO VERTICAL',1.4,{r:90});
- dimH(e,X(0),X(L),Y(-100),Y(-100)-5,fd(L),1.8);dimV(e,Y(0),Y(Hb),X(L),X(L)+4,fd(Hb),1.6);dimV(e,Y(Hb),Y(Hb+H),X(0),X(0)-5,fd(H),1.8);
+ dimH(e,X(0),X(L),Y(-105),Y(-105)-8,fd(L),1.8);dimV(e,Y(0),Y(Hb),X(L),X(L)+4,fd(Hb),1.6);dimV(e,Y(Hb),Y(Hb+H),X(0),X(0)-5,fd(H),1.8);
  return{e,esc:'1:'+s}}
 function chassiTop(D){const e=[],V='VISTA',L=D.L,W=D.W,pA=n('posAlt'),p1=pA+n('d12'),p2=p1+n('d23'),ap=n('apoio'),fl=75;
  const s=pickEsc(240,125,L,W),k=1/s,ox=152-L*k/2,oy=58;const X=x=>ox+x*k,Y=y=>oy+y*k;
