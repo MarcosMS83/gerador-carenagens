@@ -451,12 +451,11 @@ function skCanoa(o){const e=[],top=o.top,Hh=o.H,dr=o.H-o.canH,T=ks(top),H=ks(Hh)
  Tx(e,f+a/2,H+f+1.2,'44',1.2,{l:'COTA'});
  if(dir>0)Tx(e,f+a+r+.7,H+f+r-.3,'25',1.3,{a:'l',l:'COTA'});else Tx(e,f+a-r-.4,D+f-r-.6,'25',1.3,{a:'r',l:'COTA'});
  Tx(e,T/2+f/2,H/2+f/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,T/2,-3-i*2.3,t,1.6));return e}
-function skP2(o){const e=[],W=ks(o.w),H=ks(o.h),f=3.5,a=1.8,r=3;
- rect(e,0,0,W,H);rect(e,f,f,W+f,H+f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
- zFl(e,f+a,f,H+f,r,1);Ln(e,W+f-1.6,f,W+f-1.6,H+f);
- Tx(e,(W+f)/2+2,H+f+r+3,o.title,2);Tx(e,W/2,-2,o.wT,1.6,{l:'COTA'});Tx(e,-1.8,H/2,o.hT,1.6,{r:90,l:'COTA'});
- Tx(e,f/2-1.7,H+f/2+1,'40',1.4,{l:'COTA'});Tx(e,f+a/2,H+f+1.2,'44',1.3,{l:'COTA'});Tx(e,f+a+r+.7,H+f+r-.2,'25',1.3,{a:'l',l:'COTA'});Tx(e,W+f+.7,H+f-2.5,'25',1.3,{a:'l',l:'COTA'});
- Tx(e,(W+f)/2+1,(H+f)/2,o.mat,1.8,{r:60,l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+f/2,-4.6-i*2.3,t,1.6));return e}
+function skP2(o){/* forma do desenho de referência (Marcos): caixa com dobra 44 + retorno 25 na esquerda e retorno 25 na direita */
+ const e=pxSk([[45,170,390,170],[390,170,390,560],[390,560,45,560],[45,560,45,170],[125,90,470,90],[470,90,470,485],[470,485,125,485],[125,485,125,90],[45,170,125,90],[390,170,470,90],[390,560,470,485],[45,560,125,485],
+  [175,90,175,485],[175,90,235,30],[235,30,235,420],[235,420,175,485],[425,135,425,485]],
+ [[16,365,o.hT,1.6,90],[218,585,o.wT,1.6],[72,118,'40',1.4],[150,78,'44',1.3],[256,40,'25',1.4],[500,112,'25',1.4],[300,330,o.mat,1.7,60,'MAT']],.055);
+ (o.lines||[]).forEach((t,i)=>Tx(e,218*.055,-585*.055-2.4-i*2.3,t,1.6));return e}
 function skP4(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,u=2.4;
  rect(e,0,0,W,H);rect(e,f,-f,W+f,H-f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y-f));
  rect(e,0,H,W,H+u);Ln(e,0,u,W,u);
