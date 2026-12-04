@@ -523,7 +523,7 @@ function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=
  add({id:'p3a',g:G1,pc:'PEÇA 3A',nm:'Encaixe da colmeia (cima)',q:1,mat:ch,dim:`${f0(n('colW'))} × ${f0(D.c3t)}`,bl:pan(n('colW'),D.c3t,40,25),sk:()=>skPan({w:n('colW'),h:D.c3t,title:'PEÇA 3A',wT:f0(n('colW')),hT:['1x'+f0(D.c3t)],dT:'40',rT:'25',mat:ch,lines:['ENCAIXE DA COLMEIA','(CIMA)']})});
  add({id:'p3b',g:G1,pc:'PEÇA 3B',nm:'Encaixe da colmeia (baixo)',q:1,mat:ch,dim:`${f0(n('colW'))} × ${f0(D.c3b)}`,bl:pan(n('colW'),D.c3b,40,25),sk:()=>skPan({w:n('colW'),h:D.c3b,title:'PEÇA 3B',wT:f0(n('colW')),hT:['1x'+f0(D.c3b)],dT:'40',rT:'25',mat:ch,lines:['ENCAIXE DA COLMEIA','(BAIXO)']})});
  add({id:'p4',g:G1,pc:'PEÇA 4',nm:'Batentes laterais',q:8,mat:ch,dim:`${f0(D.vao)} × ${f0(n('batH'))} · dobra 40, 25 para cima`,bl:[D.vao,n('batH')+40+25+25],sk:()=>skP4({w:D.vao,h:n('batH'),title:'PEÇA 4',wT:'8x '+f0(D.vao),hT:f0(n('batH')),mat:ch,lines:['BATENTES LATERAIS']})});
- add({id:'p5',g:G1,pc:'PEÇA 5',nm:'Portas laterais',q:4,mat:ch,dim:`${f0(D.doorW)} × ${f0(D.doorH)}`,bl:pan(D.doorW,D.doorH,36,25),sk:()=>skPan({w:D.doorW,h:D.doorH,title:'PEÇA 5',wT:f0(D.doorW),hT:[f0(D.doorH)],dT:'36',rT:'25',mat:ch,lines:['4X PORTAS LATERAIS']})});
+ add({id:'p5',g:G1,pc:'PEÇA 5',nm:'Portas laterais',q:4,mat:ch,dim:`${f0(D.doorW)} × ${f0(D.doorH)}`,bl:pan(D.doorW,D.doorH,36,25),sk:()=>skPan({w:D.doorW,h:D.doorH,title:'PEÇA 5',wT:f0(D.doorW),hT:[f0(D.doorH)],dT:'36',rT:'25',mat:ch,lines:['4 Peças']})});
  add({id:'p6',g:G1,pc:'PEÇA 6',nm:'Batente central',q:2,mat:ch,dim:`${f0(n('batC'))} × ${f0(D.H)} · dobras 44 + 25 para fora (2 lados)`,bl:[n('batC')+2*(44+25),D.H],sk:()=>skP6({w:n('batC'),h:D.H,title:'PEÇA 6',wT:'2X'+f0(n('batC')),hT:f0(D.H),mat:ch,lines:['BATENTE CENTRAL']})});
  add({id:'p7',g:G1,pc:'PEÇA 7',nm:'Lateral e fundo (canto traseiro)',q:2,mat:ch,dim:`lateral ${f0(n('trasD'))} + fundo ${f0(D.lat)} × ${f0(D.H)} · dobras 44, 44 + 30`,bl:[n('trasD')+D.lat+44+44+30,D.H],sk:()=>skP7({w:D.lat,h:D.H,d:n('trasD'),sT:'2x '+f0(n('trasD')),mat:ch,title:'PEÇA 7',lines:['LATERAL E FUNDO']})});
  add({id:'p8',g:G1,pc:'PEÇA 8',nm:'Encaixe da veneziana',q:2,mat:ch,dim:`${f0(D.ven)} × ${f0(D.v8b)} (baixo) / ${f0(n('venTop'))} (cima)`,bl:pan(D.ven,D.v8b,40,25),sk:()=>skPan({w:D.ven,h:D.v8b,title:'PEÇA 8',wT:f0(D.ven),hT:['1X'+f0(n('venTop')),'1X'+f0(D.v8b)],dT:'40',rT:'25',mat:ch,lines:['ENCAIXE DA VENEZIANA']})});
@@ -566,8 +566,11 @@ function frame(e,i,N,titulo){rect(e,10,10,287,200,'MOLDURA');const S='SELO';rect
  Tx(e,213.5,13.5,'ULT REV',1.4,{l:S});Tx(e,231,13.5,String(P.rev||''),1.6);Tx(e,251,13.5,'FOLHA',1.4,{l:S});Tx(e,274.5,13.5,`${i+1}/${N}`,1.8);
  Tx(e,13,196.5,titulo.t,2.4,{a:'l'})}
 function partSheet(list){const e=[],cols=6,cw=(285-12)/cols,ch=(193-37)/3;
- list.forEach((p,i)=>{const c=i%cols,r=Math.floor(i/cols),x0=12+c*cw,y0=193-(r+1)*ch;let s=p.sk();const b=bb(s);const k=Math.min(1,(cw-3)/b.w,(ch-3)/b.h);s=xf(s,k,0,0);const b2=bb(s);
-  e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+ch/2-(b2.y+b2.h/2)));
+ list.forEach((p,i)=>{const c=i%cols,r=Math.floor(i/cols),x0=12+c*cw,y0=193-(r+1)*ch;
+  let s=p.sk().filter(o=>!(o.t=='t'&&o.l=='TEXTO'&&(/^PEÇA \d+[AB]?$/.test(o.s)||(o.s.length>2&&/^[A-ZÀ-Ý\s().\-–\/]+$/.test(o.s)))));
+  const tag=/^PEÇA/.test(p.pc)?p.pc+' – ':'',T=wrap((tag+p.nm).toUpperCase(),cw-3,1.7).slice(0,2);T.forEach((t,j)=>Tx(e,x0+cw/2,y0+ch-2.6-j*2.4,t,1.7));
+  const top=ch-3-T.length*2.4-1;const b=bb(s);const k=Math.min(1,(cw-3)/b.w,(top-2)/b.h);s=xf(s,k,0,0);const b2=bb(s);
+  e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+1.5+top/2-(b2.y+b2.h/2)));
   if(p.bad){rect(e,x0+1,y0+1,x0+cw-1,y0+ch-1,'ERRO');Tx(e,x0+cw/2,y0+2.6,'MONTAGEM IMPOSSÍVEL',1.6,{l:'ERRO'})}});return e}
 function pickEsc(rw,rh,W,H){for(const s of[5,10,15,20,25,30,40,50,60,75,100])if(W/s<=rw&&H/s<=rh)return s;return 100}
 function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,canC=n('canC');
