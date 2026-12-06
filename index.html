@@ -185,6 +185,86 @@ dialog p{margin:0 0 12px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 }
+#app-bc{
+
+/* VOICE: ferramenta de engenharia de caldeiraria, direta e sem enfeite
+   IDEA: a prancheta da MS Geradores - folha A4 com selo, igual ao projeto do Pedro
+   PICTURE: o próprio desenho: model space preto (CAD) e folha branca (impressão)
+   COLOUR and TYPE: branco, preto, vermelho sinal #e4002b; Archivo largo 800 + Archivo
+   LAYOUT: barra de abas no topo, painel lateral de controles + área de desenho */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(2vw,14px);border-top:6px solid var(--red);border-bottom:1px solid var(--line)}
+h1{font:800 clamp(20px,2.4vw,28px)/1.05 Archivo,Arial,sans-serif;font-stretch:112%;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:500 13px/1.3 Archivo,Arial,sans-serif;color:var(--mute);letter-spacing:0;margin-top:3px}
+.sp{flex:1}
+select,input,button{font:inherit;font-size:16px;color:var(--ink)}
+.model{padding:8px 10px;border:1px solid var(--line);background:var(--field);border-radius:4px;min-height:44px;max-width:100%}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);border-radius:4px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.exp{display:flex;gap:8px;flex-wrap:wrap}
+nav{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 max(2vw,14px);overflow-x:auto}
+.tab{appearance:none;border:0;background:none;padding:14px 18px 12px;font-weight:700;font-size:16px;cursor:pointer;border-bottom:4px solid transparent;color:var(--mute);white-space:nowrap;min-height:48px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+section[role=tabpanel]{display:none}section.on{display:block}
+/* dados */
+.dados{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding:22px max(2vw,14px) 40px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 20px;padding:10px 0 0}
+legend{font:800 15px Archivo,Arial,sans-serif;font-stretch:112%;padding:0 8px 0 0;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+label.f span b{color:var(--ink);font-weight:600}
+label.f .w{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+label.f textarea{border:0;background:transparent;padding:9px 10px;width:100%;resize:vertical;font:inherit;font-size:16px;color:var(--ink)}
+label.f:has(textarea){grid-column:1/-1}
+label.f input[type=checkbox]{width:22px;height:22px;min-height:0;margin:10px;flex:none;accent-color:var(--red)}
+label.f input,label.f select{border:0;background:transparent;padding:9px 10px;width:100%;min-height:42px}
+label.f em{font-style:normal;font-size:13px;color:var(--mute);padding-right:10px;white-space:nowrap}
+.derived{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14px;background:var(--auto);border:1px solid var(--autoB);border-radius:4px;padding:8px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px;font-size:13px;align-items:center}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--line);vertical-align:-3px;margin-right:6px}
+label.f.req .w{background:var(--req);border-color:var(--reqB)}label.f.opt .w{background:var(--opt);border-color:var(--optB)}label.f.auto .w{background:var(--auto);border-color:var(--autoB)}
+label.f.auto input{font-weight:700}label.f.auto input[readonly]{cursor:not-allowed}
+.derived b{font-variant-numeric:tabular-nums}
+.checks{margin:0 0 22px;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.checks li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.checks i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.ok i{background:#1f8a3a}.bad i{background:var(--red)}.inf i{background:#777}
+h2{font:800 20px/1.1 Archivo,Arial,sans-serif;font-stretch:112%;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 6px}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp td{font-weight:800;background:var(--panel);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:8px 0}
+/* cad + print */
+.work{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 150px)}
+aside{border-right:1px solid var(--line);padding:14px;background:var(--panel);overflow:auto;max-height:calc(100vh - 150px)}
+aside h3{font:800 14px Archivo,Arial,sans-serif;margin:14px 0 6px}aside h3:first-child{margin-top:0}
+.plist label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13.5px;cursor:pointer;line-height:1.3}
+.plist input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--red)}
+.plist .g{font-weight:800;margin-top:8px;font-size:12px;color:var(--mute)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mini button{min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--field);border-radius:4px;font-size:13px;cursor:pointer}
+.vp{position:relative;background:#000;overflow:hidden;min-height:420px;touch-action:none}
+.vp svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.status{position:absolute;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:center;padding:5px 10px;background:#1b1f24;color:#b9c2cc;font:12px/1.4 Consolas,Menlo,monospace;flex-wrap:wrap}
+.status b{color:#fff;font-weight:600}
+.vtools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.vtools button{width:40px;height:40px;border:1px solid #444;background:#1b1f24;color:#ddd;border-radius:4px;font-size:18px;cursor:pointer}
+.pages{background:light-dark(#c9ccd0,#2a2a2a);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;overflow:auto;max-height:calc(100vh - 150px)}
+.page{width:min(100%,1100px);aspect-ratio:297/210;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.page svg{width:100%;height:100%;display:block}
+.pgl{font-size:12px;color:light-dark(#333,#aaa);align-self:center;margin-bottom:-14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:4px;border-left:4px solid var(--red);font-size:14px;max-width:min(92vw,560px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.toast.on{opacity:1}
+dialog{border:0;border-top:6px solid var(--red);padding:22px;max-width:520px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog p{margin:0 0 12px;font-size:15px}
+@media(max-width:900px){.dados{grid-template-columns:1fr}.work{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--line)}.vp{min-height:70vh}.pages{max-height:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -192,10 +272,11 @@ dialog p{margin:0 0 12px;font-size:15px}
 <div class="home" id="home">
  <div class="home-in">
   <h1>Engenharia MS Geradores</h1>
-  <p class="lead">Escolha o que vai gerar. Os dois geradores montam as peças de corte e dobra, a prévia em CAD e as folhas de impressão, com exportação em PDF e DXF.</p>
+  <p class="lead">Escolha o que vai gerar. Os geradores montam as peças de corte e dobra, a prévia em CAD e as folhas de impressão, com exportação em PDF e DXF.</p>
   <div class="choices">
    <button class="choice" type="button" data-go="car"><b>Carenagens</b><span>Carenagem canoa sem atenuador, exaustão para cima. Peças conforme a ITE-002, vistas gerais e lista de materiais.</span><i>Abrir gerador de carenagens →</i></button>
    <button class="choice" type="button" data-go="tq"><b>Tanques</b><span>Tanque metálico em chapa galvanizada: bandejas ou monobloco, tampa, planificação e plano de corte nas chapas disponíveis.</span><i>Abrir gerador de tanques →</i></button>
+   <button class="choice" type="button" data-go="bc"><b>Bacias de contenção</b><span>Bacia em chapa comum #14 ou #16: monobloco até onde a chapa permite, ou em três peças para bacias maiores. Planificação cotada e verificação de volume.</span><i>Abrir gerador de bacias →</i></button>
   </div>
  </div>
  <footer>MS Geradores LTDA · Engenharia</footer>
@@ -363,6 +444,84 @@ dialog p{margin:0 0 12px;font-size:15px}
   <p>DWG é um formato fechado da Autodesk e nenhum navegador consegue gravá-lo diretamente. O arquivo é gerado em <b>DXF (R12, ANSI 1252)</b>, que o AutoCAD abre nativamente com camadas, cores e textos.</p>
   <p>Para ter o .dwg: abra o DXF no AutoCAD e use <b>Salvar como → DWG</b>, ou converta em lote no <b>ODA File Converter</b> (gratuito).</p>
   <div class="exp"><button class="btn pri" id="dwgGo">Baixar DXF das pranchas</button><button class="btn" id="dwgCut">Baixar DXF de corte 1:1</button><button class="btn" id="dwgX">Fechar</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+</div>
+<div class="app" id="app-bc" hidden>
+<header>
+<button class="home-btn" type="button" data-home aria-label="Voltar ao início">← Início</button>
+  <h1>Gerador de bacias de contenção<small>MS Geradores · Engenharia · segue a ITE-002 Rev.01</small></h1>
+  <select class="model" id="modelo" aria-label="Modelo de carenagem">
+    <option>Bacia de contenção · chapa comum</option>
+  </select>
+  <div class="sp"></div>
+  <div class="exp">
+    <button class="btn pri" id="bPdf">PDF</button>
+    <button class="btn" id="bDxf">DXF</button>
+    <button class="btn" id="bDwg">DWG</button>
+  </div>
+</header>
+<nav role="tablist">
+  <button class="tab" role="tab" id="t-dados" aria-selected="true" data-p="dados">1 · Informações</button>
+  <button class="tab" role="tab" id="t-cad" aria-selected="false" data-p="cad">2 · Desenho DXF / AutoCAD</button>
+  <button class="tab" role="tab" id="t-print" aria-selected="false" data-p="print">3 · Prévia de impressão</button>
+</nav>
+
+<section role="tabpanel" id="p-dados" class="on">
+  <div class="dados">
+    <div id="form"></div>
+    <div>
+      <h2>Verificações ITE-002</h2>
+      <ul class="checks" id="checks"></ul>
+      <h2>Lista de peças</h2>
+      <p class="note">Blank = desenvolvimento pelas medidas externas, sem desconto de dobra. Peso com aço 7,85 kg/dm³.</p>
+      <table class="stack"><thead><tr><th>Peça</th><th>Descrição</th><th>Qtd</th><th>Medidas (mm)</th><th>Chapa</th><th>Blank ≈ (mm)</th><th>Chapa ITE</th><th>Peso ≈</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note" id="tot"></p>
+      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,application/json" hidden></div>
+      <p class="note">Valores iniciais = desenho BACIA DE CONTENÇÃO 3261 (1300 × 3000 × 190, #14). Até onde a chapa permite sai em 1 peça; acima disso, em 3 peças.</p>
+    </div>
+  </div>
+</section>
+
+<section role="tabpanel" id="p-cad">
+  <div class="work">
+    <aside>
+      <h3>Camadas</h3><div class="plist" id="layers"></div>
+      <h3>Peças no arquivo</h3>
+      <div class="mini"><button data-all="1">Todas</button><button data-all="0">Nenhuma</button></div>
+      <div class="plist" data-plist></div>
+    </aside>
+    <div class="vp" id="vp">
+      <svg id="cad" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="vtools"><button id="zIn" aria-label="Aproximar">+</button><button id="zOut" aria-label="Afastar">−</button><button id="zExt" aria-label="Zoom extents" title="Zoom extents">⤢</button></div>
+      <div class="status"><span>MODEL</span><span>X <b id="cx">0.00</b></span><span>Y <b id="cy">0.00</b></span><span id="cinfo"></span><span style="margin-left:auto">roda: zoom · arrastar: pan · duplo clique: extents</span></div>
+    </div>
+  </div>
+</section>
+
+<section role="tabpanel" id="p-print">
+  <div class="work">
+    <aside>
+      <h3>Impressão</h3>
+      <label class="f"><span>Tamanho do papel</span><span class="w"><select id="paper"><option value="A4">A4 paisagem (igual ao projeto)</option><option value="A3">A3 paisagem (ampliado)</option></select></span></label>
+      <div class="mini" style="margin-top:12px"><button id="bPdf2" style="border-color:var(--red);font-weight:700">Gerar PDF</button></div>
+      <h3>Folhas</h3>
+      <div class="plist"><label><input type="checkbox" id="cViews"> Folha de planificação (blanks cotados)</label></div>
+      <h3>Peças que saem na impressão</h3>
+      <p class="note">Desmarque o que não deve sair. As peças restantes são reorganizadas na folha.</p>
+      <div class="mini"><button data-all="1">Todas</button><button data-all="0">Nenhuma</button></div>
+      <div class="plist" data-plist></div>
+    </aside>
+    <div class="pages" id="pages"></div>
+  </div>
+</section>
+
+<dialog id="dlgDwg">
+  <h2>Exportar DWG</h2>
+  <p>DWG é um formato fechado da Autodesk e nenhum navegador consegue gravá-lo diretamente. O arquivo é gerado em <b>DXF (R12, ANSI 1252)</b>, que o AutoCAD abre nativamente com camadas, cores e textos.</p>
+  <p>Para ter o .dwg: abra o DXF no AutoCAD e use <b>Salvar como → DWG</b>, ou converta em lote no <b>ODA File Converter</b> (gratuito).</p>
+  <div class="exp"><button class="btn pri" id="dwgGo">Baixar DXF para converter</button><button class="btn" id="dwgX">Fechar</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1250,13 +1409,272 @@ window.__show_tq=show;window.__test_tq={M:()=>M,makePDF,makeDXF,cutLayout,pranch
 
 <script>
 {
-const H=document.getElementById('home'),A={car:document.getElementById('app-car'),tq:document.getElementById('app-tq')};
-const T={car:'Gerador de Carenagens',tq:'Gerador de Tanques'};
+const R=document.getElementById('app-bc');const $=s=>R.querySelector(s), $$=s=>[...R.querySelectorAll(s)];
+const SW=297, SH=210;
+const ACI={1:'#ff0000',2:'#ffff00',3:'#00ff00',4:'#00ffff',5:'#0000ff',6:'#ff00ff',7:'#ffffff',8:'#808080'};
+const LAY={PECA:{c:7,w:.35,n:'PECA · contorno'},COTA:{c:4,w:.18,n:'COTA'},TEXTO:{c:2,w:.18,n:'TEXTO'},MAT:{c:1,w:.18,n:'MATERIAL'},VISTA:{c:7,w:.3,n:'VISTA'},EIXO:{c:6,w:.13,n:'EIXO'},MOLDURA:{c:8,w:.5,n:'MOLDURA'},SELO:{c:3,w:.25,n:'SELO'},ERRO:{c:1,w:.35,n:'ERRO'},DOBRA:{c:6,w:.18,n:'DOBRA · linha de dobra'}};
+const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#5/16':7.94,'#3/8':9.53,'#1/8':3.18};
+
+/* ---------- campos ---------- */
+const FIELDS=[
+ ['Projeto',[['den','Denominação','BACIA DE CONTENÇÃO P/ BASE - CHAPA COMUM','','a'],['obs','Observação do selo','','','t'],['proj','Projetista','','','t'],['data','Data (automática: dia de hoje)','','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t']]],
+ ['Bacia (medidas externas)',[['W','Largura',1300,'mm'],['L','Comprimento',3000,'mm'],['H','Altura',190,'mm'],['vol','Volume a conter (0 = não verificar)',0,'L']]],
+ ['Modelo e chapa',[['mod','Modelo','Automático','','s',['Automático','Monobloco (1 peça)','Três peças']],['ch','Chapa comum','#14','','s',['#14','#16']],['aba','Aba de solda das peças 2 e 3',10,'mm']]]
+];
+const ITE_CH=[['#16',1200,6000,'sob consulta'],['#16',1500,3000],['#14',1500,6000],['#14',1500,3000],['#14',1200,3000]].map(([e,w,l,o],i)=>({k:'ch'+(i+1),e,w,l,o,nm:`${e} – ${w} × ${l}`}));
+FIELDS.push(['Chapas disponíveis (ITE-002, seção 06 – chapas comuns)',ITE_CH.map(c=>[c.k,`Comum ${c.nm}${c.o?' ('+c.o+')':''}`,'1','','c'])]);
+const DEF={};FIELDS.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let P=Object.assign({},DEF,store.get('bc.P')||{});
+const migr=o=>o;
+{const d=new Date();P.data=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+let OFF=new Set(store.get('bc.off')||[]);
+let VIEWS=store.get('bc.views'); if(VIEWS===null)VIEWS=true;
+const n=k=>+String(P[k]).replace(',','.')||0;
+const f0=v=>String(Math.round(+v));
+const fm=v=>Math.round(v).toLocaleString('pt-BR');
+
+
+/* ---------- geometria básica ---------- */
+const cv=document.createElement('canvas').getContext('2d');cv.font='100px Arial, Helvetica, sans-serif';
+const tw=(s,h)=>cv.measureText(s).width/100*(h/0.716);
+const Ln=(e,x1,y1,x2,y2,l='PECA')=>e.push({t:'l',x1,y1,x2,y2,l});
+const Pl=(e,p,c,l='PECA')=>e.push({t:'p',p,c:!!c,l});
+const Tx=(e,x,y,s,h,o={})=>e.push({t:'t',x,y,s:String(s),h,r:o.r||0,a:o.a||'c',v:o.v||'m',l:o.l||'TEXTO'});
+const Sd=(e,p,l='COTA')=>e.push({t:'s',p,l});
+const rect=(e,x1,y1,x2,y2,l)=>Pl(e,[[x1,y1],[x2,y1],[x2,y2],[x1,y2]],1,l);
+function xf(E,s,dx,dy){const T=([x,y])=>[x*s+dx,y*s+dy];return E.map(o=>{if(o.t=='l'){const a=T([o.x1,o.y1]),b=T([o.x2,o.y2]);return{...o,x1:a[0],y1:a[1],x2:b[0],y2:b[1]}}if(o.t=='t'){const a=T([o.x,o.y]);return{...o,x:a[0],y:a[1],h:o.h*s}}return{...o,p:o.p.map(T)}})}
+function mirror(E,X){return E.map(o=>{if(o.t=='l')return{...o,x1:X-o.x1,x2:X-o.x2};if(o.t=='t')return{...o,x:X-o.x,r:-o.r};return{...o,p:o.p.map(([x,y])=>[X-x,y])}})}
+function bb(E){let a=1e9,b=1e9,c=-1e9,d=-1e9;const ad=(x,y)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)};
+ for(const o of E){if(o.t=='l'){ad(o.x1,o.y1);ad(o.x2,o.y2)}else if(o.t=='t'){const w=tw(o.s,o.h),ax=o.a=='c'?.5:o.a=='r'?1:0,ay=o.v=='m'?.5:0,r=o.r*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
+   for(const[u,v]of[[-ax*w,-ay*o.h],[w-ax*w,-ay*o.h],[-ax*w,o.h-ay*o.h],[w-ax*w,o.h-ay*o.h]])ad(o.x+u*cs-v*sn,o.y+u*sn+v*cs)}else o.p.forEach(p=>ad(p[0],p[1]))}
+ return{x:a,y:b,w:c-a,h:d-b}}
+function arw(e,x,y,ang,l='COTA'){const L=1.5,w=.32,c=Math.cos(ang),s=Math.sin(ang),bx=x-L*c,by=y-L*s;Sd(e,[[x,y],[bx-w*s,by+w*c],[bx+w*s,by-w*c]],l)}
+function dimH(e,x1,x2,yR,yD,txt,h=1.8){if(x1>x2)[x1,x2]=[x2,x1];const s=Math.sign(yD-yR)||1;Ln(e,x1,yR+s*.8,x1,yD+s*1,'COTA');Ln(e,x2,yR+s*.8,x2,yD+s*1,'COTA');Ln(e,x1,yD,x2,yD,'COTA');arw(e,x1,yD,Math.PI);arw(e,x2,yD,0);if(txt&&x2-x1<tw(txt,h)+1.5)Tx(e,x1-1,yD+.6,txt,h,{a:'r',v:'b',l:'COTA'});else Tx(e,(x1+x2)/2,yD+.6,txt,h,{v:'b',l:'COTA'})}
+function dimV(e,y1,y2,xR,xD,txt,h=1.8){if(y1>y2)[y1,y2]=[y2,y1];const s=Math.sign(xD-xR)||1;Ln(e,xR+s*.8,y1,xD+s*1,y1,'COTA');Ln(e,xR+s*.8,y2,xD+s*1,y2,'COTA');Ln(e,xD,y1,xD,y2,'COTA');arw(e,xD,y1,-Math.PI/2);arw(e,xD,y2,Math.PI/2);Tx(e,xD-.6,(y1+y2)/2,txt,h,{v:'b',r:90,l:'COTA'})}
+
+/* ---------- croquis (estilo do desenho da bacia) ---------- */
+let KS=.015;const ks=v=>Math.max(.6,v*KS);
+const C30=Math.cos(Math.PI/6),S30=.5;
+function box(o){/* perspectiva cavaleira: paredes presentes em o.walls (f=frente,b=fundo,l=esq,r=dir) */
+ const e=[],dk=.5,k=Math.min(30/(o.w+o.l*dk*C30),22/(o.h+o.l*dk*S30)),W=o.w*k,H=Math.max(2.5,o.h*k),dx=o.l*dk*C30*k,dy=o.l*dk*S30*k;
+ const A=[0,0],B=[W,0],C=[W+dx,dy],D=[dx,dy],up=p=>[p[0],p[1]+H];Pl(e,[A,B,C,D],1);
+ const wall=(p,q)=>Pl(e,[p,q,up(q),up(p)],1);if(o.walls.includes('f'))wall(A,B);if(o.walls.includes('l'))wall(A,D);if(o.walls.includes('b'))wall(D,C);if(o.walls.includes('r'))wall(B,C);
+ Tx(e,W/2,-2,f0(o.w),1.6,{l:'COTA'});Tx(e,dx/2-1.4,dy/2+H+1.6,f0(o.l),1.6,{r:30,l:'COTA'});Tx(e,-1.8,H/2,f0(o.h),1.6,{r:90,l:'COTA'});
+ Tx(e,W/2+dx/2,dy/2+H+.6,o.mat,1.7,{l:'MAT'});(o.lines||[]).forEach((t,i)=>Tx(e,W/2+dx/2,-4.6-i*2.3,t,1.6));return e}
+function wallSk(o){/* parede com abas de solda: o.endTabs (abas nas pontas) ou o.botTab (aba ao longo) */
+ const e=[],k=Math.min(28/o.w,20/o.h),W=o.w*k,H=Math.max(3,o.h*k),t=2.4,v=o.vert;
+ let P2=[[0,0],[W,0],[W,H],[0,H]],ex=[];
+ if(o.endTabs){ex.push([[0,0],[t,t],[t,H+t],[0,H]],[[W,0],[W+t,t],[W+t,H+t],[W,H]])}
+ if(o.botTab){ex.push([[0,0],[W,0],[W+t,t],[t,t]])}
+ Pl(e,P2,1);ex.forEach(p=>Pl(e,p,1));
+ Tx(e,W/2,-2.2,f0(o.w),1.6,{l:'COTA'});Tx(e,-1.8,H/2,f0(o.h),1.6,{r:90,l:'COTA'});Tx(e,W+t+1,o.endTabs?H/2:t+.6,f0(o.aba),1.4,{a:'l',l:'COTA'});
+ Tx(e,W/2,H/2,o.mat,1.7,{l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,W/2,-4.8-i*2.3,t2,1.6));
+ return v?e.map(x=>x):e}
+
+/* ---------- modelo ---------- */
+const THKc=()=>THK[P.ch]||1.9;
+function fitsAv(bl,ch){return ITE_CH.some(c=>c.e==ch&&P[c.k]!='0'&&((bl[0]<=c.w&&bl[1]<=c.l)||(bl[0]<=c.l&&bl[1]<=c.w)))}
+function calc(){const W=n('W'),L=n('L'),H=n('H'),a=n('aba'),t=THKc(),ch=P.ch;
+ const blMono=[W+2*H,L+2*H],bl1=[W+H,L+H],bl2=[W+2*a,H],bl3=[L,H+a];
+ let mod=P.mod=='Monobloco (1 peça)'?'mono':P.mod=='Três peças'?'3p':(fitsAv(blMono,ch)?'mono':'3p');
+ const Vu=Math.max(0,(W-2*t)*(L-2*t)*(H-t)/1e6);
+ return{W,L,H,a,t,ch,mod,auto:P.mod=='Automático',blMono,bl1,bl2,bl3,Vu,V:W*L*H/1e6}}
+function parts(){const D=calc(),A=[],ch=D.ch,G='Bacia de contenção – chapa comum';
+ if(D.mod=='mono')A.push({id:'m',g:G,pc:'PEÇA 1',nm:'Bacia monobloco',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)} · fundo + 4 paredes, cantos soldados`,bl:D.blMono,
+  sk:()=>box({w:D.W,l:D.L,h:D.H,walls:'flbr',mat:ch,lines:['1 Peça']})});
+ else{A.push({id:'p1',g:G,pc:'PEÇA 1',nm:'Fundo com lateral e cabeceira',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)} · fundo + parede lateral (${f0(D.L)}) + cabeceira (${f0(D.W)})`,bl:D.bl1,
+   sk:()=>box({w:D.W,l:D.L,h:D.H,walls:'lb',mat:ch,lines:['1 Peça']})});
+  A.push({id:'p2',g:G,pc:'PEÇA 2',nm:'Cabeceira com abas',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.H)} · abas de ${f0(D.a)} nas pontas`,bl:D.bl2,
+   sk:()=>wallSk({w:D.W,h:D.H,aba:D.a,endTabs:1,mat:ch,lines:['1 Peça']})});
+  A.push({id:'p3',g:G,pc:'PEÇA 3',nm:'Lateral com aba',q:1,mat:ch,dim:`${f0(D.L)} × ${f0(D.H)} · aba de ${f0(D.a)} ao longo`,bl:D.bl3,
+   sk:()=>wallSk({w:D.L,h:D.H,aba:D.a,botTab:1,mat:ch,lines:['1 Peça']})})}
+ A.forEach(p=>{const t=THK[p.mat];p.kg=p.bl&&t?p.q*p.bl[0]*p.bl[1]*t*7.85e-6:null});
+ return{D,A}}
+
+/* ---------- folhas ---------- */
+function frame(e,i,N,titulo){rect(e,10,10,287,200,'MOLDURA');const S='SELO';rect(e,140,10,287,34,S);
+ Ln(e,205,10,205,34,S);Ln(e,222,10,222,34,S);Ln(e,205,24,287,24,S);Ln(e,140,17,287,17,S);Ln(e,240,10,240,24,S);Ln(e,262,10,262,24,S);
+ Tx(e,141.5,32.6,'DENOMINAÇÃO',1.3,{a:'l',l:S});{const L=wrap(String(P.den||'').toUpperCase().replace(/\s+/g,' ').trim(),61,1.5).slice(0,5);L.push(MODTXT);const hh=L.length>5?1.35:1.5,st=L.length>5?2.0:2.2;L.forEach((t,k)=>Tx(e,141.5,30.4-k*st,t,hh,{a:'l'}))}
+ Tx(e,141.5,13.5,String(P.obs||'').toUpperCase(),2.4,{a:'l'});
+ Tx(e,206,32.6,'ESCALA:',1.3,{a:'l',l:S});Tx(e,213.5,27.5,i<0?'':titulo.esc||'S/E',2);
+ Tx(e,254.5,29,'MS GERADORES LTDA',3.4);
+ Tx(e,213.5,20.5,'PROJETADO',1.4,{l:S});Tx(e,231,20.5,String(P.data||''),1.6);Tx(e,251,20.5,String(P.proj||'').toUpperCase(),1.6);Tx(e,274.5,22.3,'NÚMERO DO DOCUMENTO',1.1,{l:S});Tx(e,274.5,19.3,String(P.doc||''),1.6);
+ Tx(e,213.5,13.5,'ULT REV',1.4,{l:S});Tx(e,231,13.5,String(P.rev||''),1.6);Tx(e,251,13.5,'FOLHA',1.4,{l:S});Tx(e,274.5,13.5,`${i+1}/${N}`,1.8);
+ Tx(e,13,196.5,titulo.t,2.4,{a:'l'})}
+function partSheet(list){const e=[],cols=6,cw=(285-12)/cols,ch=(193-37)/3;
+ list.forEach((p,i)=>{const c=i%cols,r=Math.floor(i/cols),x0=12+c*cw,y0=193-(r+1)*ch;
+  let s=p.sk().filter(o=>!(o.t=='t'&&o.l=='TEXTO'&&(/^PEÇA \d+[AB]?$/.test(o.s)||(o.s.length>2&&/^[A-ZÀ-Ý\s().\-–\/]+$/.test(o.s)))));
+  const tag=/^PEÇA/.test(p.pc)?p.pc+' – ':'',T=wrap((tag+p.nm).toUpperCase(),cw-3,1.7).slice(0,2);T.forEach((t,j)=>Tx(e,x0+cw/2,y0+ch-2.6-j*2.4,t,1.7));
+  const top=ch-3-T.length*2.4-1;const b=bb(s);const k=Math.min(1,(cw-3)/b.w,(top-2)/b.h);s=xf(s,k,0,0);const b2=bb(s);
+  e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+1.5+top/2-(b2.y+b2.h/2)));
+  if(p.bad){rect(e,x0+1,y0+1,x0+cw-1,y0+ch-1,'ERRO');Tx(e,x0+cw/2,y0+2.6,'MONTAGEM IMPOSSÍVEL',1.6,{l:'ERRO'})}});return e}
+function pickEsc(rw,rh,W,H){for(const s of[5,10,15,20,25,30,40,50,60,75,100])if(W/s<=rw&&H/s<=rh)return s;return 100}
+/* ---------- planificação em escala ---------- */
+function flats(D){const W=D.W,L=D.L,H=D.H,a=D.a,F=[];
+ if(D.mod=='mono'){const e=[];Pl(e,[[H,0],[H+W,0],[H+W,H],[2*H+W,H],[2*H+W,H+L],[H+W,H+L],[H+W,2*H+L],[H,2*H+L],[H,H+L],[0,H+L],[0,H],[H,H]],1);rect(e,H,H,H+W,H+L,'DOBRA');
+  F.push({nm:'PEÇA 1 – MONOBLOCO',e,w:2*H+W,h:2*H+L,dims:[['h',0,2*H+W,0,f0(2*H+W)],['v',0,2*H+L,0,f0(2*H+L)],['h',H,H+W,2*H+L,f0(W)],['v',H,H+L,2*H+W,f0(L)],['v',H+L,2*H+L,H+W,f0(H)]]})}
+ else{let e=[];Pl(e,[[0,0],[H+W,0],[H+W,L+H],[H,L+H],[H,L],[0,L]],1);Ln(e,H,0,H,L,'DOBRA');Ln(e,H,L,H+W,L,'DOBRA');
+  F.push({nm:'PEÇA 1 – FUNDO + LATERAL + CABECEIRA',e,w:H+W,h:L+H,dims:[['h',0,H+W,0,f0(H+W)],['v',0,L+H,H+W,f0(L+H)],['h',0,H,L,f0(H)],['v',L,L+H,0,f0(H)],['h',H,H+W,L+H,f0(W)],['v',0,L,0,f0(L)]]});
+  e=[];rect(e,0,0,W+2*a,H);Ln(e,a,0,a,H,'DOBRA');Ln(e,W+a,0,W+a,H,'DOBRA');F.push({nm:'PEÇA 2 – CABECEIRA',e,w:W+2*a,h:H,dims:[['h',0,W+2*a,0,f0(W+2*a)],['v',0,H,0,f0(H)],['h',0,a,H,f0(a)]]});
+  e=[];rect(e,0,0,L,H+a);Ln(e,0,a,L,a,'DOBRA');F.push({nm:'PEÇA 3 – LATERAL',e,w:L,h:H+a,dims:[['h',0,L,0,f0(L)],['v',0,H+a,0,f0(H+a)],['v',0,a,L,f0(a)]]})}
+ return F}
+function planSheet(D){const e=[],F=flats(D),x0=16,x1=282,y0=40,y1=186;
+ // posiciona: peça 1 à esquerda (vertical), demais empilhadas à direita
+ const big=F[0],rest=F.slice(1);const restW=rest.length?Math.max(...rest.map(f=>f.w)):0,restH=rest.reduce((s,f)=>s+f.h,0);
+ let s=1;for(const c of[5,10,15,20,25,30,40,50,60,75,100]){const wTot=(big.w+(rest.length?restW:0))/c+(rest.length?30:0)+16,hTot=Math.max(big.h/c,restH/c+rest.length*14)+10;if(wTot<=x1-x0&&hTot<=y1-y0){s=c;break}s=c}
+ const k=1/s;const place=(f,ox,oy)=>{const E=xf(f.e,k,ox,oy);e.push(...E);
+  f.dims.forEach(([t,p1,p2,q,txt])=>{if(t=='h'){const yq=oy+q*k,out=q==0?-4:4;dimH(e,ox+p1*k,ox+p2*k,yq,yq+out,txt,1.6)}else{const xq=ox+q*k,out=q==0?-4:4;dimV(e,oy+p1*k,oy+p2*k,xq,xq+out,txt,1.6)}});
+  Tx(e,ox+f.w*k/2,oy+f.h*k+10.5,f.nm,1.8)};
+ place(big,x0+8,y0+8);let ox=x0+8+big.w*k+30,oy=y0+8;
+ rest.forEach(f=>{place(f,ox,oy);oy+=f.h*k+16});
+ Tx(e,x1,y0+2,'LINHAS DE DOBRA: CAMADA DOBRA · MEDIDAS EXTERNAS, SEM DESCONTO DE DOBRA',1.4,{a:'r'});
+ return{e,esc:'1:'+s}}
+
+function wrap(t,mm,h){const w=t.split(' '),out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(tw(tt,h)>mm&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
+
+function chapaITE(p){const m=String(p.mat||'').split(' ')[0];if(!p.bl)return null;const av=ITE_CH.filter(c=>c.e==m&&P[c.k]!='0');
+ if(/diamant/i.test(p.mat))return{t:'diamantado (fora da tabela)',ok:null};if(!ITE_CH.some(c=>c.e==m))return{t:`${m} fora da tabela da ITE`,ok:null};if(!av.length)return{t:`nenhuma chapa ${m} marcada`,ok:false};
+ const [a,b]=p.bl,f=av.filter(c=>(a<=c.w&&b<=c.l)||(a<=c.l&&b<=c.w)).sort((x,y)=>x.w*x.l-y.w*y.l)[0];return f?{t:f.nm,ok:true}:{t:'NÃO CABE',ok:false}}
+function checksOf(D,A){const C=[];
+ A.forEach(p=>{const r=chapaITE(p);if(r&&r.ok===false)C.push({ok:false,t:`${esc(p.pc)} · ${esc(p.nm)}: blank ${fm(p.bl[0])} × ${fm(p.bl[1])} – ${r.t=='NÃO CABE'?'não cabe em nenhuma chapa '+p.mat+' marcada como disponível':r.t}.`,short:`${p.pc}: nao cabe nas chapas disponiveis`});else if(r&&r.ok)C.push({ok:true,t:`${esc(p.pc)}: blank <b>${fm(p.bl[0])} × ${fm(p.bl[1])} mm</b> cabe na chapa ${esc(r.t)}.`,short:`${p.pc}: blank ${fm(p.bl[0])} x ${fm(p.bl[1])} cabe na ${r.t}`})});
+ if(D.auto)C.push({ok:null,t:D.mod=='mono'?`Modelo automático: <b>monobloco</b> (o blank de ${fm(D.blMono[0])} × ${fm(D.blMono[1])} cabe numa chapa disponível).`:`Modelo automático: <b>três peças</b> – o monobloco precisaria de um blank de ${fm(D.blMono[0])} × ${fm(D.blMono[1])}, maior que as chapas disponíveis.`,short:D.mod=='mono'?'Modelo: monobloco':'Modelo: tres pecas (monobloco nao cabe na chapa)'});
+ C.push({ok:null,t:`Volume útil ≈ (${fm(D.W)} − 2 × ${String(D.t).replace('.',',')}) × (${fm(D.L)} − 2 × ${String(D.t).replace('.',',')}) × (${fm(D.H)} − ${String(D.t).replace('.',',')}) ÷ 1.000.000 = <b>${fm(D.Vu)} L</b> (externo ${fm(D.V)} L).`,short:`Volume util ~ ${fm(D.Vu)} L`});
+ if(n('vol')>0)C.push({ok:D.Vu>=n('vol'),t:`Volume a conter: ${fm(n('vol'))} L – a bacia comporta <b>${fm(D.Vu)} L</b>${D.Vu>=n('vol')?'':', <b>insuficiente</b>: aumente a altura, a largura ou o comprimento'}.`,short:`Volume a conter ${fm(n('vol'))} L: ${D.Vu>=n('vol')?'OK':'INSUFICIENTE'}`});
+ if(D.H<50||D.W<150||D.L<150)C.push({ok:false,t:'Medidas muito pequenas para a dobradeira (altura ≥ 50, largura e comprimento ≥ 150). Confirme com a produção.',short:'Medidas abaixo do minimo de dobra'});
+ return C}
+
+/* ---------- estado e montagem ---------- */
+let M,MODTXT='';
+function partSheetB(list){const e=[],cols=Math.max(1,Math.min(3,list.length)),cw=(285-12)/cols,ch=150,y0=193-ch;
+ list.forEach((p,i)=>{const x0=12+i*cw;let s=p.sk();const T=wrap(((/^PEÇA/.test(p.pc)?p.pc+' – ':'')+p.nm).toUpperCase(),cw-6,2.4).slice(0,2);T.forEach((t,j)=>Tx(e,x0+cw/2,y0+ch-4-j*3.2,t,2.4));
+  const b=bb(s);const k=Math.min(2.2,(cw-14)/b.w,(ch-30)/b.h);s=xf(s,k,0,0);const b2=bb(s);e.push(...xf(s,1,x0+cw/2-(b2.x+b2.w/2),y0+(ch-12)/2-(b2.y+b2.h/2)));
+  if(p.bad){rect(e,x0+1,y0+1,x0+cw-1,y0+ch-1,'ERRO');Tx(e,x0+cw/2,y0+3,'NÃO CABE NAS CHAPAS DISPONÍVEIS',2,{l:'ERRO'})}});return e}
+function build(){const{D,A}=parts();const C=checksOf(D,A);A.forEach(p=>{const r=chapaITE(p);p.bad=!!(r&&r.ok===false)});const sel=A.filter(p=>!OFF.has(p.id));const sheets=[];MODTXT='MODELO: '+(D.mod=='mono'?'MONOBLOCO (1 PEÇA)':'TRÊS PEÇAS')+' - CHAPA COMUM '+D.ch;
+ if(sel.length)sheets.push({t:'BACIA DE CONTENÇÃO – PEÇAS PARA CORTE E DOBRA (CHAPA COMUM '+D.ch+')',e:partSheetB(sel),esc:'S/E'});
+ if(VIEWS){const v=planSheet(D);sheets.push({t:'BACIA DE CONTENÇÃO – PLANIFICAÇÃO (BLANKS COTADOS)',e:v.e,esc:v.esc})}
+ if(!sheets.length)sheets.push({t:'NENHUMA PEÇA SELECIONADA',e:[],esc:'S/E'});
+ sheets.forEach((s,i)=>{const f=[];frame(f,i,sheets.length,s);s.all=[...f,...s.e]});
+ M={D,A,C,sheets}}
+
+/* ---------- UI: formulário ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const REQ=new Set(['den','W','L','H']);
+function renderForm(){$('#form').innerHTML='<div class="legend"><span><i style="background:var(--req);border-color:var(--reqB)"></i>Imprescindível (informar em cada projeto)</span><span><i style="background:var(--auto);border-color:var(--autoB)"></i>Ajustado automaticamente</span><span><i style="background:var(--field);border-color:var(--line)"></i>Demais</span></div>'+FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f ${k=='data'?'auto':REQ.has(k)?'req':'opt'}" data-f="${k}"><span>${lab}</span><span class="w">${t=='c'?`<input type="checkbox" data-k="${k}"${P[k]!='0'?' checked':''}>`:t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Bacia (medidas externas)'?'<div class="derived" id="der"></div>':''}</fieldset>`).join('')}
+function syncAuto(){}
+function renderData(){const D=M.D;$('#der').innerHTML=`<span>Modelo <b>${D.mod=='mono'?'Monobloco (1 peça)':'Três peças'}</b>${D.auto?' (automático)':''}</span><span>Volume útil <b>${fm(D.Vu)} L</b></span><span>Blank monobloco <b>${fm(D.blMono[0])} × ${fm(D.blMono[1])} mm</b></span>`;
+ $('#checks').innerHTML=M.C.map(c=>`<li class="${c.ok===null?'inf':c.ok?'ok':'bad'}"><i>${c.ok===null?'i':c.ok?'✓':'!'}</i><span>${c.t}</span></li>`).join('');
+ let g='',h='',kg=0;M.A.forEach(p=>{if(p.g!=g){g=p.g;h+=`<tr class="grp"><td colspan="8">${esc(g)}</td></tr>`}if(p.kg)kg+=p.kg;
+  h+=`<tr><td>${esc(p.pc)}</td><td>${esc(p.nm)}</td><td class="n">${p.q}</td><td>${esc(p.dim)}</td><td>${esc(p.mat)}</td><td class="n">${p.bl?fm(p.bl[0])+' × '+fm(p.bl[1]):'—'}</td><td${(()=>{const r=chapaITE(p);return r?(r.ok===false?' style="color:var(--red);font-weight:700"':'')+'>'+esc(r.t):'>—'})()}</td><td class="n">${p.kg?p.kg.toFixed(1).replace('.',',')+' kg':'—'}</td></tr>`});
+ $('#tb').innerHTML=h;$('#tot').textContent=`Peso aproximado: ${kg.toFixed(0)} kg (${M.A.length} ${M.A.length>1?'peças':'peça'}).`}
+function renderLists(){const h=M.A.map(p=>`<label><input type="checkbox" data-id="${p.id}"${OFF.has(p.id)?'':' checked'}><span>${esc(p.pc)} · ${esc(p.nm)}</span></label>`).join('');
+ $$('[data-plist]').forEach(d=>d.innerHTML=h);$('#cViews').checked=VIEWS}
+
+/* ---------- SVG ---------- */
+function svgE(E,dx,mode,hide){let s='';for(const o of E){if(hide&&hide.has(o.l))continue;const Ly=LAY[o.l]||LAY.PECA,col=mode=='cad'?ACI[Ly.c]:o.l=='ERRO'?'#e4002b':'#000',
+  sw=mode=='cad'?`stroke-width="${Ly.w>=.3?1.3:.8}" vector-effect="non-scaling-stroke"`:`stroke-width="${Ly.w}"`;const X=x=>(x+dx).toFixed(2),Y=y=>(SH-y).toFixed(2);
+ if(o.t=='l')s+=`<line x1="${X(o.x1)}" y1="${Y(o.y1)}" x2="${X(o.x2)}" y2="${Y(o.y2)}" stroke="${col}" ${sw}/>`;
+ else if(o.t=='p')s+=`<${o.c?'polygon':'polyline'} points="${o.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${col}" ${sw} stroke-linejoin="round"/>`;
+ else if(o.t=='s')s+=`<polygon points="${o.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${col}"/>`;
+ else{const x=X(o.x),y=Y(o.y);s+=`<text x="${x}" y="${y}" font-size="${(o.h/.716).toFixed(3)}" fill="${col}" font-family="Arial,Helvetica,sans-serif" text-anchor="${o.a=='l'?'start':o.a=='r'?'end':'middle'}" dominant-baseline="${o.v=='m'?'central':'alphabetic'}"${o.r?` transform="rotate(${-o.r} ${x} ${y})"`:''}>${esc(o.s)}</text>`}}return s}
+const GAP=30;let VB=null,HIDE=new Set(store.get('bc.hide')||[]);
+function renderCad(){const svg=$('#cad');let s='';M.sheets.forEach((sh,i)=>s+=svgE(sh.all,i*(SW+GAP),'cad',HIDE));svg.innerHTML=s;$('#cinfo').textContent=`${M.sheets.length} folha(s) lado a lado · unidades mm (folha A4)`;if(!VB)zExt();else setVB()}
+function zExt(){const vp=$('#vp'),tw_=M.sheets.length*SW+(M.sheets.length-1)*GAP,r=vp.clientWidth/Math.max(1,vp.clientHeight-28);let w=tw_+20,h=SH+20;if(w/h<r)w=h*r;else h=w/r;VB={x:(tw_-w)/2,y:(SH-h)/2+6,w,h};setVB()}
+function setVB(){$('#cad').setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`)}
+function renderPrint(){$('#pages').innerHTML=M.sheets.map((sh,i)=>`<div class="pgl">Folha ${i+1} de ${M.sheets.length}</div><div class="page"><svg viewBox="0 0 ${SW} ${SH}" xmlns="http://www.w3.org/2000/svg">${svgE(sh.all,0,'print')}</svg></div>`).join('')}
+function renderLayers(){$('#layers').innerHTML=Object.entries(LAY).map(([k,v])=>`<label><input type="checkbox" data-lay="${k}"${HIDE.has(k)?'':' checked'}><span><span style="display:inline-block;width:10px;height:10px;background:${ACI[v.c]};border:1px solid #555;margin-right:6px"></span>${v.n}</span></label>`).join('')}
+
+let cur='dados';
+function refresh(){build();renderData();renderLists();if(cur=='cad')renderCad();if(cur=='print')renderPrint()}
+function show(p){cur=p;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.p==p));$$('section[role=tabpanel]').forEach(s=>s.classList.toggle('on',s.id=='p-'+p));if(p=='cad')renderCad();if(p=='print')renderPrint();}
+
+/* ---------- exportadores ---------- */
+function pdfStr(s){let o='';for(const ch of s){let c=ch.charCodeAt(0);if(ch=='–'||ch=='—')c=45;if(c>255)c=63;if(c==40||c==41||c==92)o+='\\'+String.fromCharCode(c);else if(c<32||c>126)o+='\\'+c.toString(8).padStart(3,'0');else o+=String.fromCharCode(c)}return o}
+function makePDF(a3){const k=72/25.4*(a3?Math.SQRT2:1),PW=(SW*k).toFixed(2),PH=(SH*k).toFixed(2),N=M.sheets.length;const objs=[];
+ objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+ const kids=[];M.sheets.forEach((sh,i)=>{const pid=4+i*2,cid=pid+1;kids.push(pid+' 0 R');let c='1 J 1 j 0 0 0 RG 0 0 0 rg\n';const F=v=>(v*k).toFixed(2);
+  for(const o of sh.all){const w=((LAY[o.l]||LAY.PECA).w*k).toFixed(2);const red=o.l=='ERRO';if(red)c+='0.894 0 0.169 RG 0.894 0 0.169 rg\n';
+   if(o.t=='l')c+=`${w} w ${F(o.x1)} ${F(o.y1)} m ${F(o.x2)} ${F(o.y2)} l S\n`;
+   else if(o.t=='p'){c+=`${w} w ${F(o.p[0][0])} ${F(o.p[0][1])} m `+o.p.slice(1).map(p=>`${F(p[0])} ${F(p[1])} l`).join(' ')+(o.c?' h':'')+' S\n'}
+   else if(o.t=='s')c+=`${F(o.p[0][0])} ${F(o.p[0][1])} m ${F(o.p[1][0])} ${F(o.p[1][1])} l ${F(o.p[2][0])} ${F(o.p[2][1])} l f\n`;
+   else{const wd=tw(o.s,o.h),ax=o.a=='c'?.5:o.a=='r'?1:0,ay=o.v=='m'?.5:0,r=o.r*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);const bx=o.x-ax*wd*cs+ay*o.h*sn,by=o.y-ax*wd*sn-ay*o.h*cs;
+    c+=`BT /F1 ${(o.h/.716*k).toFixed(2)} Tf ${cs.toFixed(4)} ${sn.toFixed(4)} ${(-sn).toFixed(4)} ${cs.toFixed(4)} ${F(bx)} ${F(by)} Tm (${pdfStr(o.s)}) Tj ET\n`}if(red)c+='0 0 0 RG 0 0 0 rg\n'}
+  objs[pid]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cid} 0 R >>`;
+  objs[cid]=`<< /Length ${c.length} >>\nstream\n${c}endstream`});
+ objs[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`;
+ let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];for(let i=1;i<objs.length;i++){off[i]=out.length;out+=`${i} 0 obj\n${objs[i]}\nendobj\n`}
+ const xr=out.length;out+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title (${pdfStr('Bacia de contencao - '+String(P.den||'').slice(0,60))}) /Producer (MS Geradores - Gerador de carenagens) >> >>\nstartxref\n${xr}\n%%EOF`;
+ return latin1(out)}
+function latin1(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);u[i]=c>255?63:c}return u}
+function makeDXF(){const r=[];const g=(c,v)=>r.push(String(c),String(v));const fx=v=>(+v).toFixed(4);
+ g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');g(9,'$DWGCODEPAGE');g(3,'ANSI_1252');const ext=M.sheets.length*SW+(M.sheets.length-1)*GAP;
+ g(9,'$EXTMIN');g(10,0);g(20,0);g(30,0);g(9,'$EXTMAX');g(10,fx(ext));g(20,SH);g(30,0);g(9,'$LIMMIN');g(10,0);g(20,0);g(9,'$LIMMAX');g(10,fx(ext));g(20,SH);g(0,'ENDSEC');
+ g(0,'SECTION');g(2,'TABLES');
+ g(0,'TABLE');g(2,'LTYPE');g(70,1);g(0,'LTYPE');g(2,'CONTINUOUS');g(70,0);g(3,'Solid line');g(72,65);g(73,0);g(40,'0.0');g(0,'ENDTAB');
+ const ks=Object.keys(LAY);g(0,'TABLE');g(2,'LAYER');g(70,ks.length+1);g(0,'LAYER');g(2,'0');g(70,0);g(62,7);g(6,'CONTINUOUS');ks.forEach(k=>{g(0,'LAYER');g(2,k);g(70,0);g(62,LAY[k].c);g(6,'CONTINUOUS')});g(0,'ENDTAB');
+ g(0,'TABLE');g(2,'STYLE');g(70,1);g(0,'STYLE');g(2,'ARIAL');g(70,0);g(40,'0.0');g(41,'1.0');g(50,'0.0');g(71,0);g(42,'2.5');g(3,'arial.ttf');g(4,'');g(0,'ENDTAB');
+ g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');
+ M.sheets.forEach((sh,i)=>{const dx=i*(SW+GAP);for(const o of sh.all){const l=o.l;
+  if(o.t=='l'){g(0,'LINE');g(8,l);g(10,fx(o.x1+dx));g(20,fx(o.y1));g(30,0);g(11,fx(o.x2+dx));g(21,fx(o.y2));g(31,0)}
+  else if(o.t=='p'){g(0,'POLYLINE');g(8,l);g(66,1);g(10,0);g(20,0);g(30,0);g(70,o.c?1:0);o.p.forEach(p=>{g(0,'VERTEX');g(8,l);g(10,fx(p[0]+dx));g(20,fx(p[1]));g(30,0)});g(0,'SEQEND');g(8,l)}
+  else if(o.t=='s'){const p=o.p;g(0,'SOLID');g(8,l);g(10,fx(p[0][0]+dx));g(20,fx(p[0][1]));g(30,0);g(11,fx(p[1][0]+dx));g(21,fx(p[1][1]));g(31,0);g(12,fx(p[2][0]+dx));g(22,fx(p[2][1]));g(32,0);g(13,fx(p[2][0]+dx));g(23,fx(p[2][1]));g(33,0)}
+  else{const ha=o.a=='c'?1:o.a=='r'?2:0,va=o.v=='m'?2:0;g(0,'TEXT');g(8,l);g(10,fx(o.x+dx));g(20,fx(o.y));g(30,0);g(40,fx(o.h));g(1,o.s.replace(/[–—]/g,'-'));if(o.r)g(50,fx(o.r));g(7,'ARIAL');if(ha)g(72,ha);if(va)g(73,va);if(ha||va){g(11,fx(o.x+dx));g(21,fx(o.y));g(31,0)}}}});
+ g(0,'ENDSEC');g(0,'EOF');return latin1(r.join('\r\n')+'\r\n')}
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5);
+ for(const f of files){const nm=new TextEncoder().encode(f.name),crc=crc32(f.data),sz=f.data.length;const h=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,sz,4],[22,sz,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,s])=>s==4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+  parts.push(new Uint8Array(h.buffer),nm,f.data);const c=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,crc,4],[20,sz,4],[24,sz,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s==4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));[[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,cs,4],[16,off,4]].forEach(([o,v,s])=>s==4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)])}
+let DL=null;(async()=>{try{if(window.claude&&typeof claude.use=='function')DL=await claude.use('downloads')}catch(e){}})();
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),4200)}
+async function save(name,data){if(DL){try{await DL.save({filename:name,data});toast('Arquivo pronto: '+name)}catch(e){const c=e&&e.code;toast(c=='declined'?'Download cancelado.':c=='rate_limited'?'Aguarde um instante e tente de novo.':'Não foi possível salvar aqui ('+(c||'erro')+').')}return}
+ try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Baixando '+name)}catch(e){toast('O navegador bloqueou o download.')}}
+const base=()=>('Bacia_'+(P.doc||String(P.den||'').slice(0,30)||'projeto')).replace(/[^\w\-]+/g,'_').slice(0,60);
+async function doPDF(){build();await save(base()+'.pdf',makePDF($('#paper').value=='A3'))}
+async function doDXF(){build();const d=makeDXF();if(DL)await save(base()+'_DXF.zip',zip([{name:base()+'.dxf',data:d}]));else await save(base()+'.dxf',d)}
+
+/* ---------- eventos ---------- */
+renderForm();renderLayers();build();renderData();renderLists();
+$('#form').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;P[k]=ev.target.type=='checkbox'?(ev.target.checked?'1':'0'):ev.target.value;store.set('bc.P',P);clearTimeout(refresh.h);refresh.h=setTimeout(refresh,180)});
+$$('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.p)));
+$('nav').addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;const ts=$$('.tab'),i=ts.findIndex(t=>t.getAttribute('aria-selected')=='true'),j=(i+(ev.key=='ArrowRight'?1:-1)+ts.length)%ts.length;show(ts[j].dataset.p);ts[j].focus()});
+R.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.id){t.checked?OFF.delete(t.dataset.id):OFF.add(t.dataset.id);store.set('bc.off',[...OFF]);refresh()}
+ else if(t.id=='cViews'){VIEWS=t.checked;store.set('bc.views',VIEWS);refresh()}else if(t.dataset.lay){t.checked?HIDE.delete(t.dataset.lay):HIDE.add(t.dataset.lay);store.set('bc.hide',[...HIDE]);renderCad()}});
+R.addEventListener('click',ev=>{const b=ev.target.closest('[data-all]');if(!b)return;if(b.dataset.all=='1')OFF.clear();else M.A.forEach(p=>OFF.add(p.id));store.set('bc.off',[...OFF]);refresh()});
+$('#bPdf').onclick=doPDF;$('#bPdf2').onclick=doPDF;$('#bDxf').onclick=doDXF;
+$('#bDwg').onclick=()=>{const d=$('#dlgDwg');d.showModal?d.showModal():d.setAttribute('open','')};$('#dwgX').onclick=()=>$('#dlgDwg').close();$('#dwgGo').onclick=()=>{$('#dlgDwg').close();doDXF()};
+$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));$('#bLoadJ').onclick=()=>$('#fJ').click();
+$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=migr(JSON.parse(await f.text()));P=Object.assign({},DEF,o);store.set('bc.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
+$('#bReset').onclick=()=>{P=Object.assign({},DEF);store.set('bc.P',P);renderForm();refresh();toast('Valores do projeto padrão restaurados.')};
+// pan/zoom
+const svg=$('#cad');const pt=ev=>{const r=svg.getBoundingClientRect(),sx=VB.w/r.width,sy=VB.h/r.height,s=Math.max(sx,sy),ox=(r.width*s-VB.w)/2,oy=(r.height*s-VB.h)/2;return[VB.x-ox+(ev.clientX-r.left)*s,VB.y-oy+(ev.clientY-r.top)*s,s]};
+const zoom=(f,cx,cy)=>{VB={x:cx-(cx-VB.x)*f,y:cy-(cy-VB.y)*f,w:VB.w*f,h:VB.h*f};setVB()};
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const[x,y]=pt(ev);zoom(ev.deltaY>0?1.18:1/1.18,x,y)},{passive:false});
+let drag=null;svg.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,vb:{...VB},s:pt(ev)[2]};svg.setPointerCapture(ev.pointerId)});
+svg.addEventListener('pointermove',ev=>{const[x,y]=pt(ev);const i=Math.floor(x/(SW+GAP)),lx=x-i*(SW+GAP);$('#cx').textContent=(i*(SW+GAP)+lx).toFixed(2);$('#cy').textContent=(SH-y).toFixed(2);
+ if(drag){VB.x=drag.vb.x-(ev.clientX-drag.x)*drag.s;VB.y=drag.vb.y-(ev.clientY-drag.y)*drag.s;setVB()}});
+svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('dblclick',zExt);
+$('#zIn').onclick=()=>zoom(1/1.3,VB.x+VB.w/2,VB.y+VB.h/2);$('#zOut').onclick=()=>zoom(1.3,VB.x+VB.w/2,VB.y+VB.h/2);$('#zExt').onclick=zExt;
+new ResizeObserver(()=>{if(cur=='cad'&&VB)zExt()}).observe($('#vp'));
+
+window.__show_bc=show;window.__test_bc={M:()=>M,makePDF,makeDXF,zip,build};
+}
+</script>
+
+<script>
+{
+const H=document.getElementById('home'),A={car:document.getElementById('app-car'),tq:document.getElementById('app-tq'),bc:document.getElementById('app-bc')};
+const T={car:'Gerador de Carenagens',tq:'Gerador de Tanques',bc:'Gerador de Bacias'};
 function go(k){H.hidden=!!k;for(const[n,el]of Object.entries(A))el.hidden=n!==k;document.title=k?T[k]+' · MS Geradores':'MS Geradores · Engenharia';
- try{history.replaceState(null,'',k?'#'+(k=='car'?'carenagens':'tanques'):location.pathname+location.search)}catch(e){}
+ try{history.replaceState(null,'',k?'#'+({car:'carenagens',tq:'tanques',bc:'bacias'}[k]):location.pathname+location.search)}catch(e){}
  if(k&&window['__show_'+k])window['__show_'+k]('dados');window.scrollTo(0,0)}
 document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(ev.target.closest('[data-home]'))go(null)});
-const h=location.hash.slice(1);go(h=='carenagens'?'car':h=='tanques'?'tq':null);
+const h=location.hash.slice(1);go(h=='carenagens'?'car':h=='tanques'?'tq':h=='bacias'?'bc':null);
 }
 </script>
 </body>
