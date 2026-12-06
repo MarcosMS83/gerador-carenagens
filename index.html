@@ -1478,6 +1478,12 @@ function skP3(o){/* lateral em perspectiva: comprimento recuando a 30°, altura 
  Tx(e,u[0]/2-1.2,u[1]/2+Hv+1.6,f0(o.l),2.2,{r:30,l:'COTA'});Tx(e,-2.4,Hv/2,f0(o.h),2.2,{r:90,l:'COTA'});
  Tx(e,Wa/2-1.5,Hv+2.4,f0(o.aba),2,{l:'COTA'});Tx(e,B[0]+Wa+1,B[1]+.2,f0(o.aba),2,{a:'l',l:'COTA'});
  Tx(e,u[0]/2+2,u[1]/2+Hv/2+1,o.mat,2.4,{l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,u[0]/2,-4-i*3,t2,2.2));return e}
+function skP2(o){/* cabeceira girada 180° na horizontal: aba longa em cima, abas das pontas voltadas para baixo */
+ const e=[],k=Math.min(28/o.w,20/o.h),W=o.w*k,H=Math.max(3,o.h*k),t=2.4;
+ Pl(e,[[0,0],[W,0],[W,H],[0,H]],1);Pl(e,[[0,H],[t,H-t],[t,-t],[0,0]],1);Pl(e,[[W,H],[W+t,H-t],[W+t,-t],[W,0]],1);Pl(e,[[0,H],[W,H],[W+t,H-t],[t,H-t]],1);
+ Tx(e,t/2,-t-1.6,f0(o.aba),1.5,{l:'COTA'});Tx(e,W+t/2,-t-1.6,f0(o.aba),1.5,{l:'COTA'});Tx(e,t+1.6,H-t/2-.1,f0(o.aba),1.1,{a:'l',l:'COTA'});
+ Tx(e,W/2,-t-2.4,f0(o.w),1.6,{l:'COTA'});Tx(e,-1.8,H/2,f0(o.h),1.6,{r:90,l:'COTA'});Tx(e,W/2,(H-t)/2-.4,o.mat,1.7,{l:'MAT'});
+ (o.lines||[]).forEach((t2,i)=>Tx(e,W/2,-t-5-i*2.3,t2,1.6));return e}
 /* ---------- modelo ---------- */
 const THKc=()=>THK[P.ch]||1.9;
 function fitsAv(bl,ch){return ITE_CH.some(c=>c.e==ch&&P[c.k]!='0'&&((bl[0]<=c.w&&bl[1]<=c.l)||(bl[0]<=c.l&&bl[1]<=c.w)))}
@@ -1494,7 +1500,7 @@ function parts(){const D=calc(),A=[],ch=D.ch,G='Bacia de contenção – chapa c
  else{A.push({id:'p1',g:G,pc:'PEÇA 1',nm:'Fundo com lateral e cabeceira',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)} · fundo + parede lateral (${f0(D.L)}) + cabeceira (${f0(D.W)})`,bl:D.bl1,
    sk:()=>box({w:D.W,l:D.L,h:D.H,walls:'lb',mat:ch,lines:['1 Peça']})});
   A.push({id:'p2',g:G,pc:'PEÇA 2',nm:'Cabeceira com abas',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.H)} · abas de ${f0(D.a)} nas pontas e embaixo`,bl:D.bl2,
-   sk:()=>wallSk({w:D.W,h:D.H,aba:D.a,endTabs:1,botTab:1,mat:ch,lines:['1 Peça']})});
+   sk:()=>skP2({w:D.W,h:D.H,aba:D.a,mat:ch,lines:['1 Peça']})});
   A.push({id:'p3',g:G,pc:'PEÇA 3',nm:'Lateral com abas',q:1,mat:ch,dim:`${f0(D.L)} × ${f0(D.H)} · abas de ${f0(D.a)} no lado longo e numa ponta`,bl:D.bl3,
    sk:()=>skP3({l:D.L,h:D.H,aba:D.a,mat:ch,lines:['1 Peça']})})}
  A.forEach(p=>{const t=THK[p.mat];p.kg=p.bl&&t?p.q*p.bl[0]*p.bl[1]*t*7.85e-6:null});
