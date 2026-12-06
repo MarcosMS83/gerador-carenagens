@@ -1500,7 +1500,7 @@ function parts(){const D=calc(),A=[],ch=D.ch,G='Bacia de contenção – chapa c
  else{A.push({id:'p1',g:G,pc:'PEÇA 1',nm:'Fundo com lateral e cabeceira',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)} · fundo + parede lateral (${f0(D.L)}) + cabeceira (${f0(D.W)})`,bl:D.bl1,
    sk:()=>box({w:D.W,l:D.L,h:D.H,walls:'lb',mat:ch,lines:['1 Peça']})});
   A.push({id:'p2',g:G,pc:'PEÇA 2',nm:'Cabeceira com abas',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.H)} · abas de ${f0(D.a)} nas pontas e embaixo`,bl:D.bl2,
-   sk:()=>skP2({w:D.W,h:D.H,aba:D.a,mat:ch,lines:['1 Peça']})});
+   sk:()=>wallSk({w:D.W,h:D.H,aba:D.a,endTabs:1,botTab:1,mat:ch,lines:['1 Peça']})});
   A.push({id:'p3',g:G,pc:'PEÇA 3',nm:'Lateral com abas',q:1,mat:ch,dim:`${f0(D.L)} × ${f0(D.H)} · abas de ${f0(D.a)} no lado longo e numa ponta`,bl:D.bl3,
    sk:()=>skP3({l:D.L,h:D.H,aba:D.a,mat:ch,lines:['1 Peça']})})}
  A.forEach(p=>{const t=THK[p.mat];p.kg=p.bl&&t?p.q*p.bl[0]*p.bl[1]*t*7.85e-6:null});
