@@ -490,6 +490,10 @@ function skAcab(){/* acabamento do pé: trapézio base 147, altura 105, lados a 
  const dx=105/Math.tan(Math.PI/3),Wt=147+2*dx,k=24/Wt,P=[[dx,0],[dx+147,0],[Wt,105],[0,105]].map(([x,y])=>[x*k,y*k]),e=[];Pl(e,P,1);
  dimH(e,P[0][0],P[1][0],0,-2.6,'147',1.6);dimV(e,0,P[2][1],P[0][0],-2.4,'105',1.5);arcA(e,P[1][0],P[1][1],3.2,60,180);Tx(e,P[1][0]+2.2,P[1][1]+1.2,'120°',1.4,{a:'l',l:'COTA'});
  Tx(e,Wt*k/2,P[2][1]*.5,'#3/16',1.6,{l:'MAT'});['4 Peças','ACABAMENTO PÉ DA CARENAGEM'].forEach((t,i)=>Tx(e,Wt*k/2,-6-i*2.3,t,1.6));return e}
+function skCart2(o){/* cartola no formato do desenho de referência: perfil aberto embaixo, comprimento 50 em perspectiva */
+ const e=pxSk([[90,100,90,245],[90,100,300,95],[300,95,305,240],[110,82,320,75],[320,75,325,225],[110,82,110,225],[90,100,110,82],[300,95,320,75],[305,240,325,225],[90,245,110,225],[110,225,300,222]],
+ [[205,60,o.wT,1.6],[285,70,'50',1.2],[340,120,'50',1.2],[78,236,'50',1.2],[66,172,o.hT,1.6,90],[205,165,o.mat,1.5,0,'MAT']],.1);
+ (o.lines||[]).forEach((t,i)=>Tx(e,205*.1,-270*.1-i*2.3,t,1.6));return e}
 function skCart(o){/* cartola: perfil aberto embaixo (∩) com comprimento 50 */const e=[],k=Math.min(18/o.w,13/o.h),W=o.w*k,H=o.h*k,f=3.5,t=.7;
  const U=(dx,dy)=>Pl(e,[[dx,dy],[dx,H+dy],[W+dx,H+dy],[W+dx,dy]],0);U(0,0);U(f,f);Pl(e,[[t,0],[t,H-t],[W-t,H-t],[W-t,0]],0);Ln(e,0,0,t,0);Ln(e,W-t,0,W,0);
  [[0,0],[0,H],[W,H],[W,0]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
@@ -540,8 +544,8 @@ function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=
  add({id:'lb',g:G4,pc:'BASE',nm:'Laterais da base',q:2,mat:'#3/16',dim:`C 75×200×35 · comp ${f0(D.L)}`,bl:[420,D.L],sk:()=>skProf({segs:[[35,90,'35'],[75,0,'75'],[200,-90,'200'],[75,180,''],[35,90,'']],mat:'#3/16',title:'LATERAL DA BASE',lines:QC(2,f0(D.L))})});
  add({id:'bf',g:G4,pc:'BASE',nm:'Frente da base',q:1,mat:'#3/16',dim:`C 45×200×35 · comp ${f0(D.W-150)}`,bl:[360,D.W-150],sk:()=>skProf({segs:[[35,90,'35'],[45,0,'45'],[200,-90,'200'],[45,180,''],[35,90,'']],mat:'#3/16',title:'FRENTE DA BASE',lines:QC(1,f0(D.W-150))})});
  add({id:'bt',g:G4,pc:'BASE',nm:'Fundo da base (traseira)',q:1,mat:'#3/16',dim:`C 45×200×35 · comp ${f0(D.W-150)}`,bl:[360,D.W-150],sk:()=>skProf({segs:[[35,90,'35'],[45,0,'45'],[200,-90,'200'],[45,180,''],[35,90,'']],mat:'#3/16',title:'FUNDO DA BASE',lines:QC(1,f0(D.W-150))})});
- if(n('cartAlt')>0)add({id:'ca',g:G4,pc:'BASE',nm:'Cartolas do alternador (aberta embaixo)',q:4,mat:'#3/16',dim:`∩ 170 × ${f0(n('cartAlt'))} · comp 50`,bl:[170+2*n('cartAlt'),50],sk:()=>skCart({w:170,h:n('cartAlt'),wT:'170',hT:f0(n('cartAlt')),mat:'#3/16',lines:[...QC(4,'50'),'CARTOLAS DO ALTERNADOR']})});
- add({id:'cm',g:G4,pc:'BASE',nm:'Cartolas do motor (aberta embaixo)',q:2,mat:'#3/16',dim:`∩ 170 × ${f0(n('cartMot'))} · comp 50`,bl:[170+2*n('cartMot'),50],sk:()=>skCart({w:170,h:n('cartMot'),wT:'170',hT:f0(n('cartMot')),mat:'#3/16',lines:[...QC(2,'50'),'CARTOLAS DO MOTOR']})});
+ if(n('cartAlt')>0)add({id:'ca',g:G4,pc:'BASE',nm:'Cartolas do alternador (aberta embaixo)',q:4,mat:'#3/16',dim:`∩ 170 × ${f0(n('cartAlt'))} · comp 50`,bl:[170+2*n('cartAlt'),50],sk:()=>skCart2({wT:'170',hT:f0(n('cartAlt')),mat:'#3/16',lines:['4 Peças']})});
+ add({id:'cm',g:G4,pc:'BASE',nm:'Cartolas do motor (aberta embaixo)',q:2,mat:'#3/16',dim:`∩ 170 × ${f0(n('cartMot'))} · comp 50`,bl:[170+2*n('cartMot'),50],sk:()=>skCart2({wT:'170',hT:f0(n('cartMot')),mat:'#3/16',lines:['2 Peças']})});
  add({id:'sc',g:G4,pc:'BASE',nm:'Suporte das cartolas',q:6,mat:'#1/4',dim:'U 190×35 · comp 35',bl:[260,35],sk:()=>skProf({segs:[[35,90,'35'],[190,0,'190'],[35,-90,'']],mat:'#1/4',lines:[...QC(6,'35'),'SUPORTE CARTOLAS']})});
  add({id:'tm',g:G4,pc:'BASE',nm:'Travessa do motor',q:2,mat:tm,dim:`U 150×${f0(n('travMot'))} · comp ${f0(D.W-110)}`,bl:[150+2*n('travMot'),D.W-110],sk:()=>skProf({segs:[[n('travMot'),90,f0(n('travMot'))],[150,0,'150'],[n('travMot'),-90,'']],mat:tm,lines:[...QC(2,f0(D.W-110)),'TRAVESSA DO MOTOR']})});
  add({id:'ta',g:G4,pc:'BASE',nm:'Travessa do alternador',q:2,mat:tm,dim:`U 150×${f0(n('travAlt'))} · comp ${f0(D.W-110)}`,bl:[150+2*n('travAlt'),D.W-110],sk:()=>skProf({segs:[[n('travAlt'),90,f0(n('travAlt'))],[150,0,'150'],[n('travAlt'),-90,'']],mat:tm,lines:[...QC(2,f0(D.W-110)),'TRAVESSA DO ALTERNADOR']})});
