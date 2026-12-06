@@ -1472,15 +1472,12 @@ function wallSk(o){/* parede com abas de solda: o.endTabs (abas nas pontas) ou o
  Tx(e,W/2,H/2,o.mat,1.7,{l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,W/2,-4.8-i*2.3,t2,1.6));
  return v?e.map(x=>x):e}
 
-function skP3(o){/* lateral em pé, levemente inclinada, com profundidade nas abas (lado longo e ponta de cima) */
- const e=[],Lv=34,Wv=12,a=15*Math.PI/180,u=[Math.sin(a)*Lv,Math.cos(a)*Lv],d=[C30*4.2,S30*4.2],ad=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k];
- const A=[0,0],B=[Wv,0],C=ad(B,u),D=ad(A,u);
- Pl(e,[A,B,C,D],1);Pl(e,[B,C,ad(C,d),ad(B,d)],1);Pl(e,[D,C,ad(C,d),ad(D,d)],1);
- const top=ad(ad(D,C),[0,0],1);Tx(e,(D[0]+C[0])/2+d[0]/2,D[1]+d[1]+1.6,f0(o.h),1.6,{l:'COTA'});
- Tx(e,C[0]+d[0]+1,C[1]+d[1]+1,f0(o.aba),1.6,{a:'l',l:'COTA'});
- const m=ad(ad(B,u,.5),d);Tx(e,m[0]+2.4,m[1],f0(o.l),1.6,{r:75,l:'COTA'});
- const c=ad(ad(A,u,.5),[Wv/2,0]);Tx(e,c[0],c[1],o.mat,1.7,{r:75,l:'MAT'});
- (o.lines||[]).forEach((t2,i)=>Tx(e,Wv/2,-3-i*2.3,t2,1.6));return e}
+function skP3(o){/* lateral em pé, deitada um pouco para trás (topo mais estreito), abas no lado longo e na ponta de cima */
+ const e=[],Wb=14,Wt=11.5,Hv=32,t=2.6,A=[0,0],B=[Wb,0],C=[Wb-(Wb-Wt)/2,Hv],D=[(Wb-Wt)/2,Hv],q=p=>[p[0]+t,p[1]+t];
+ Pl(e,[A,B,C,D],1);Pl(e,[D,C,q(C),q(D)],1);Pl(e,[B,C,q(C),q(B)],1);
+ Tx(e,(D[0]+C[0])/2+t/2,Hv+t+1.5,f0(o.h),1.6,{l:'COTA'});Tx(e,C[0]+t+1,Hv+t+1.5,f0(o.aba),1.6,{a:'l',l:'COTA'});
+ const ang=Math.atan2(Hv,-(Wb-Wt)/2)*180/Math.PI;Tx(e,(B[0]+C[0])/2+t+2.2,Hv/2+t/2,f0(o.l),1.6,{r:ang,l:'COTA'});
+ Tx(e,Wb/2,Hv/2,o.mat,1.7,{r:90,l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,Wb/2,-2.8-i*2.3,t2,1.6));return e}
 /* ---------- modelo ---------- */
 const THKc=()=>THK[P.ch]||1.9;
 function fitsAv(bl,ch){return ITE_CH.some(c=>c.e==ch&&P[c.k]!='0'&&((bl[0]<=c.w&&bl[1]<=c.l)||(bl[0]<=c.l&&bl[1]<=c.w)))}
