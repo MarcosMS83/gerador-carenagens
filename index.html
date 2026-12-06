@@ -430,7 +430,7 @@ function dimV(e,y1,y2,xR,xD,txt,h=1.8){if(y1>y2)[y1,y2]=[y2,y1];const s=Math.sig
 let KS=.015;const ks=v=>Math.max(.6,v*KS);
 function skPan(o){const e=[],W=ks(o.w),H=ks(o.h),f=3,r=o.ret===false?0:o.rIn?2.4:1.8;
  rect(e,0,0,W,H);rect(e,f,f,W+f,H+f);[[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>Ln(e,x,y,x+f,y+f));
- if(r)rect(e,f+r,f+r,W+f-r,H+f-r);
+ if(r){rect(e,f+r,f+r,W+f-r,H+f-r);if(o.rIn)[[f,f,1,1],[W+f,f,-1,1],[W+f,H+f,-1,-1],[f,H+f,1,-1]].forEach(([x,y,sx,sy])=>Ln(e,x,y,x+sx*r,y+sy*r))}
  Tx(e,(W+f)/2,H+f+3,o.title,2);
  if(o.wT)Tx(e,W/2,-2,o.wT,1.6,{l:'COTA'});
  (o.hT||[]).forEach((t,i)=>Tx(e,-1.8-i*2.1,H/2,t,1.6,{r:90,l:'COTA'}));
