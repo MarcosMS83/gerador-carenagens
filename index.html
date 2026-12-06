@@ -629,7 +629,7 @@ function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt')
  const cox=(c,y)=>{const w=110,h=n('coxH');rect(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);Ln(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);Ln(e,X(c-w/2),Y(y+h),X(c+w/2),Y(y),V);return y+h};
  let y=Hb;if(n('cartAlt')>0)y=blk(pA,y,170,n('cartAlt'),'170',-1,fd(n('cartAlt')));y=blk(pA,y,150,n('travAlt'),'150',-1,fd(n('travAlt')));y=cox(pA,y);y=blk(pA,y,130,n('mancH'),'130',-1,fd(n('mancH')));
  [p1,p2].forEach((c,i)=>{let y=Hb;const sd=i?1:0;y=blk(c,y,170,n('cartMot'),'170',sd?1:0,sd?fd(n('cartMot')):'');y=blk(c,y,150,n('travMot'),'150',sd?1:0,sd?fd(n('travMot')):'');y=blk(c,y,130,n('peMotH'),'130',sd?1:0,sd?fd(n('peMotH')):'');cox(c,y)});
- Tx(e,X(pA),Y(Hb+n('cartAlt')+n('travAlt')+n('coxH')+n('mancH'))+3,'ALTERNADOR',1.5);Tx(e,X((p1+p2)/2),Y(Hb+n('cartMot')+n('travMot')+n('peMotH')+n('coxH'))+3,'MOTOR',1.5);
+ Tx(e,X(pA),Y(Hb+n('cartAlt')+n('travAlt')+n('coxH')+n('mancH'))+3,'MOTOR',1.5);Tx(e,X((p1+p2)/2),Y(Hb+n('cartMot')+n('travMot')+n('peMotH')+n('coxH'))+3,'ALTERNADOR',1.5);
  Tx(e,X(g+20)+1.8,Y(Hb+H*.6),'GANCHO VERTICAL',1.4,{r:90});
  dimH(e,X(0),X(L),Y(-105),Y(-105)-8,fd(L),1.8);dimV(e,Y(0),Y(Hb),X(L),X(L)+4,fd(Hb),1.6);dimV(e,Y(Hb),Y(Hb+H),X(0),X(0)-5,fd(H),1.8);
  return{e,esc:'1:'+s}}
