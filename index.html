@@ -1418,7 +1418,7 @@ const THK={'#18':1.2,'#16':1.52,'#14':1.9,'#12':2.66,'#3/16':4.76,'#1/4':6.35,'#
 /* ---------- campos ---------- */
 const FIELDS=[
  ['Projeto',[['den','Denominação','BACIA DE CONTENÇÃO P/ BASE - CHAPA COMUM','','a'],['obs','Observação do selo','','','t'],['proj','Projetista','','','t'],['data','Data (automática: dia de hoje)','','','t'],['doc','Número do documento','','','t'],['rev','Revisão','00','','t']]],
- ['Bacia (medidas externas)',[['W','Largura',1300,'mm'],['L','Comprimento',3000,'mm'],['H','Altura',190,'mm'],['vol','Volume a conter (0 = não verificar)',0,'L']]],
+ ['Bacia (medidas externas)',[['W','Largura',1300,'mm'],['L','Comprimento',3000,'mm'],['H','Altura',190,'mm'],['vol','Volume a conter (0 = não calcular)',0,'L'],['vc','Medida calculada pelo volume (as outras duas ficam travadas)','Altura','','s',['Altura','Largura','Comprimento']]]],
  ['Modelo e chapa',[['mod','Modelo','Automático','','s',['Automático','Monobloco (1 peça)','Três peças']],['ch','Chapa comum','#14','','s',['#14','#16']],['aba','Aba de solda das peças 2 e 3',10,'mm']]]
 ];
 const ITE_CH=[['#16',1200,6000,'sob consulta'],['#16',1500,3000],['#14',1500,6000],['#14',1500,3000],['#14',1200,3000]].map(([e,w,l,o],i)=>({k:'ch'+(i+1),e,w,l,o,nm:`${e} – ${w} × ${l}`}));
@@ -1481,11 +1481,12 @@ function skP3(o){/* lateral em perspectiva: comprimento recuando a 30°, altura 
 /* ---------- modelo ---------- */
 const THKc=()=>THK[P.ch]||1.9;
 function fitsAv(bl,ch){return ITE_CH.some(c=>c.e==ch&&P[c.k]!='0'&&((bl[0]<=c.w&&bl[1]<=c.l)||(bl[0]<=c.l&&bl[1]<=c.w)))}
-function calc(){const W=n('W'),L=n('L'),H=n('H'),a=n('aba'),t=THKc(),ch=P.ch;
+function calc(){let W=n('W'),L=n('L'),H=n('H');const a=n('aba'),t=THKc(),ch=P.ch,V=n('vol')*1e6,up=x=>Math.ceil(x/5)*5;let vk=null;
+ if(V>0){if(P.vc=='Largura'){vk='W';W=up(V/((L-2*t)*(H-t))+2*t)}else if(P.vc=='Comprimento'){vk='L';L=up(V/((W-2*t)*(H-t))+2*t)}else{vk='H';H=up(V/((W-2*t)*(L-2*t))+t)}}
  const blMono=[W+2*H,L+2*H],bl1=[W+H,L+H],bl2=[W+2*a,H+a],bl3=[H+a,L+a];
  let mod=P.mod=='Monobloco (1 peça)'?'mono':P.mod=='Três peças'?'3p':(fitsAv(blMono,ch)?'mono':'3p');
  const Vu=Math.max(0,(W-2*t)*(L-2*t)*(H-t)/1e6);
- return{W,L,H,a,t,ch,mod,auto:P.mod=='Automático',blMono,bl1,bl2,bl3,Vu,V:W*L*H/1e6}}
+ return{W,L,H,vk,a,t,ch,mod,auto:P.mod=='Automático',blMono,bl1,bl2,bl3,Vu,V:W*L*H/1e6}}
 const pl=b=>'Planificação: '+f0(b[0])+' x '+f0(b[1]);
 function parts(){const D=calc(),A=[],ch=D.ch,G='Bacia de contenção – chapa comum';
  if(D.mod=='mono')A.push({id:'m',g:G,pc:'PEÇA 1',nm:'Bacia monobloco',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.L)} × ${f0(D.H)} · fundo + 4 paredes, cantos soldados`,bl:D.blMono,
@@ -1547,6 +1548,7 @@ function checksOf(D,A){const C=[];
  A.forEach(p=>{const r=chapaITE(p);if(r&&r.ok===false)C.push({ok:false,t:`${esc(p.pc)} · ${esc(p.nm)}: blank ${fm(p.bl[0])} × ${fm(p.bl[1])} – ${r.t=='NÃO CABE'?'não cabe em nenhuma chapa '+p.mat+' marcada como disponível':r.t}.`,short:`${p.pc}: nao cabe nas chapas disponiveis`});else if(r&&r.ok)C.push({ok:true,t:`${esc(p.pc)}: blank <b>${fm(p.bl[0])} × ${fm(p.bl[1])} mm</b> cabe na chapa ${esc(r.t)}.`,short:`${p.pc}: blank ${fm(p.bl[0])} x ${fm(p.bl[1])} cabe na ${r.t}`})});
  if(D.auto)C.push({ok:null,t:D.mod=='mono'?`Modelo automático: <b>monobloco</b> (o blank de ${fm(D.blMono[0])} × ${fm(D.blMono[1])} cabe numa chapa disponível).`:`Modelo automático: <b>três peças</b> – o monobloco precisaria de um blank de ${fm(D.blMono[0])} × ${fm(D.blMono[1])}, maior que as chapas disponíveis.`,short:D.mod=='mono'?'Modelo: monobloco':'Modelo: tres pecas (monobloco nao cabe na chapa)'});
  C.push({ok:null,t:`Volume útil ≈ (${fm(D.W)} − 2 × ${String(D.t).replace('.',',')}) × (${fm(D.L)} − 2 × ${String(D.t).replace('.',',')}) × (${fm(D.H)} − ${String(D.t).replace('.',',')}) ÷ 1.000.000 = <b>${fm(D.Vu)} L</b> (externo ${fm(D.V)} L).`,short:`Volume util ~ ${fm(D.Vu)} L`});
+ if(D.vk)C.push({ok:null,t:`${{W:'Largura',L:'Comprimento',H:'Altura'}[D.vk]} calculada pelo volume de ${fm(n('vol'))} L: <b>${fm(D[D.vk])} mm</b> (arredondada para cima, múltiplo de 5).`,short:`${{W:'Largura',L:'Comprimento',H:'Altura'}[D.vk]} calculada: ${fm(D[D.vk])} mm`});
  if(n('vol')>0)C.push({ok:D.Vu>=n('vol'),t:`Volume a conter: ${fm(n('vol'))} L – a bacia comporta <b>${fm(D.Vu)} L</b>${D.Vu>=n('vol')?'':', <b>insuficiente</b>: aumente a altura, a largura ou o comprimento'}.`,short:`Volume a conter ${fm(n('vol'))} L: ${D.Vu>=n('vol')?'OK':'INSUFICIENTE'}`});
  if(D.H<50||D.W<150||D.L<150)C.push({ok:false,t:'Medidas muito pequenas para a dobradeira (altura ≥ 50, largura e comprimento ≥ 150). Confirme com a produção.',short:'Medidas abaixo do minimo de dobra'});
  return C}
@@ -1568,8 +1570,8 @@ function build(){const{D,A}=parts();const C=checksOf(D,A);A.forEach(p=>{const r=
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const REQ=new Set(['den','W','L','H']);
 function renderForm(){$('#form').innerHTML='<div class="legend"><span><i style="background:var(--req);border-color:var(--reqB)"></i>Imprescindível (informar em cada projeto)</span><span><i style="background:var(--auto);border-color:var(--autoB)"></i>Ajustado automaticamente</span><span><i style="background:var(--field);border-color:var(--line)"></i>Demais</span></div>'+FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f ${k=='data'?'auto':REQ.has(k)?'req':'opt'}" data-f="${k}"><span>${lab}</span><span class="w">${t=='c'?`<input type="checkbox" data-k="${k}"${P[k]!='0'?' checked':''}>`:t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Bacia (medidas externas)'?'<div class="derived" id="der"></div>':''}</fieldset>`).join('')}
-function syncAuto(){}
-function renderData(){const D=M.D;$('#der').innerHTML=`<span>Modelo <b>${D.mod=='mono'?'Monobloco (1 peça)':'Três peças'}</b>${D.auto?' (automático)':''}</span><span>Volume útil <b>${fm(D.Vu)} L</b></span><span>Blank monobloco <b>${fm(D.blMono[0])} × ${fm(D.blMono[1])} mm</b></span>`;
+function syncAuto(){const D=M.D,set=(k,auto,val)=>{const lb=$(`label.f[data-f=${k}]`);if(!lb)return;const inp=lb.querySelector('input');lb.classList.toggle('auto',auto);lb.classList.toggle('req',!auto&&REQ.has(k));if(auto){inp.readOnly=true;inp.value=val}else if(inp.readOnly){inp.readOnly=false;inp.value=P[k]}};['W','L','H'].forEach(k=>set(k,D.vk==k,D[k]))}
+function renderData(){const D=M.D;syncAuto();$('#der').innerHTML=`<span>Modelo <b>${D.mod=='mono'?'Monobloco (1 peça)':'Três peças'}</b>${D.auto?' (automático)':''}</span><span>Volume útil <b>${fm(D.Vu)} L</b></span><span>Blank monobloco <b>${fm(D.blMono[0])} × ${fm(D.blMono[1])} mm</b></span>`;
  $('#checks').innerHTML=M.C.map(c=>`<li class="${c.ok===null?'inf':c.ok?'ok':'bad'}"><i>${c.ok===null?'i':c.ok?'✓':'!'}</i><span>${c.t}</span></li>`).join('');
  let g='',h='',kg=0;M.A.forEach(p=>{if(p.g!=g){g=p.g;h+=`<tr class="grp"><td colspan="8">${esc(g)}</td></tr>`}if(p.kg)kg+=p.kg;
   h+=`<tr><td>${esc(p.pc)}</td><td>${esc(p.nm)}</td><td class="n">${p.q}</td><td>${esc(p.dim)}</td><td>${esc(p.mat)}</td><td class="n">${p.bl?fm(p.bl[0])+' × '+fm(p.bl[1]):'—'}</td><td${(()=>{const r=chapaITE(p);return r?(r.ok===false?' style="color:var(--red);font-weight:700"':'')+'>'+esc(r.t):'>—'})()}</td><td class="n">${p.kg?p.kg.toFixed(1).replace('.',',')+' kg':'—'}</td></tr>`});
