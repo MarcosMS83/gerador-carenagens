@@ -1472,11 +1472,15 @@ function wallSk(o){/* parede com abas de solda: o.endTabs (abas nas pontas) ou o
  Tx(e,W/2,H/2,o.mat,1.7,{l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,W/2,-4.8-i*2.3,t2,1.6));
  return v?e.map(x=>x):e}
 
+function skP3(o){/* lateral em pé: largura = altura da bacia, comprimento vertical; abas no lado longo e numa ponta */
+ const e=[],W=12,H=36,t=2.6;Pl(e,[[0,0],[W,0],[W,H],[0,H]],1);Pl(e,[[0,H],[W,H],[W+t,H+t],[t,H+t]],1);Pl(e,[[W,0],[W+t,t],[W+t,H+t],[W,H]],1);
+ Tx(e,W/2+t/2,H+t+1.4,f0(o.h),1.6,{l:'COTA'});Tx(e,W+t+1.2,H+t+1.4,f0(o.aba),1.6,{a:'l',l:'COTA'});Tx(e,W+t+2.2,H/2,f0(o.l),1.6,{r:90,l:'COTA'});
+ Tx(e,W/2,H/2,o.mat,1.7,{r:90,l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,W/2,-2.6-i*2.3,t2,1.6));return e}
 /* ---------- modelo ---------- */
 const THKc=()=>THK[P.ch]||1.9;
 function fitsAv(bl,ch){return ITE_CH.some(c=>c.e==ch&&P[c.k]!='0'&&((bl[0]<=c.w&&bl[1]<=c.l)||(bl[0]<=c.l&&bl[1]<=c.w)))}
 function calc(){const W=n('W'),L=n('L'),H=n('H'),a=n('aba'),t=THKc(),ch=P.ch;
- const blMono=[W+2*H,L+2*H],bl1=[W+H,L+H],bl2=[W+2*a,H+a],bl3=[L,H+a];
+ const blMono=[W+2*H,L+2*H],bl1=[W+H,L+H],bl2=[W+2*a,H+a],bl3=[H+a,L+a];
  let mod=P.mod=='Monobloco (1 peça)'?'mono':P.mod=='Três peças'?'3p':(fitsAv(blMono,ch)?'mono':'3p');
  const Vu=Math.max(0,(W-2*t)*(L-2*t)*(H-t)/1e6);
  return{W,L,H,a,t,ch,mod,auto:P.mod=='Automático',blMono,bl1,bl2,bl3,Vu,V:W*L*H/1e6}}
@@ -1488,8 +1492,8 @@ function parts(){const D=calc(),A=[],ch=D.ch,G='Bacia de contenção – chapa c
    sk:()=>box({w:D.W,l:D.L,h:D.H,walls:'lb',mat:ch,lines:['1 Peça',pl(D.bl1)]})});
   A.push({id:'p2',g:G,pc:'PEÇA 2',nm:'Cabeceira com abas',q:1,mat:ch,dim:`${f0(D.W)} × ${f0(D.H)} · abas de ${f0(D.a)} nas pontas e embaixo`,bl:D.bl2,
    sk:()=>wallSk({w:D.W,h:D.H,aba:D.a,endTabs:1,botTab:1,mat:ch,lines:['1 Peça',pl(D.bl2)]})});
-  A.push({id:'p3',g:G,pc:'PEÇA 3',nm:'Lateral com aba',q:1,mat:ch,dim:`${f0(D.L)} × ${f0(D.H)} · aba de ${f0(D.a)} ao longo`,bl:D.bl3,
-   sk:()=>wallSk({w:D.L,h:D.H,aba:D.a,botTab:1,mat:ch,lines:['1 Peça',pl(D.bl3)]})})}
+  A.push({id:'p3',g:G,pc:'PEÇA 3',nm:'Lateral com abas',q:1,mat:ch,dim:`${f0(D.L)} × ${f0(D.H)} · abas de ${f0(D.a)} no lado longo e numa ponta`,bl:D.bl3,
+   sk:()=>skP3({l:D.L,h:D.H,aba:D.a,mat:ch,lines:['1 Peça',pl(D.bl3)]})})}
  A.forEach(p=>{const t=THK[p.mat];p.kg=p.bl&&t?p.q*p.bl[0]*p.bl[1]*t*7.85e-6:null});
  return{D,A}}
 
@@ -1518,7 +1522,7 @@ function flats(D){const W=D.W,L=D.L,H=D.H,a=D.a,F=[];
  else{let e=[];Pl(e,[[0,0],[H+W,0],[H+W,L+H],[H,L+H],[H,L],[0,L]],1);Ln(e,H,0,H,L,'DOBRA');Ln(e,H,L,H+W,L,'DOBRA');
   F.push({nm:'PEÇA 1 – FUNDO + LATERAL + CABECEIRA',e,w:H+W,h:L+H,dims:[['h',0,H+W,0,f0(H+W)],['v',0,L+H,H+W,f0(L+H)],['h',0,H,L,f0(H)],['v',L,L+H,0,f0(H)],['h',H,H+W,L+H,f0(W)],['v',0,L,0,f0(L)]]});
   e=[];Pl(e,[[a,0],[W+a,0],[W+a,a],[W+2*a,a],[W+2*a,a+H],[0,a+H],[0,a],[a,a]],1);Ln(e,a,a,a,a+H,'DOBRA');Ln(e,W+a,a,W+a,a+H,'DOBRA');Ln(e,a,a,W+a,a,'DOBRA');F.push({nm:'PEÇA 2 – CABECEIRA',e,w:W+2*a,h:H+a,dims:[['h',0,W+2*a,H+a,f0(W+2*a)],['v',0,H+a,0,f0(H+a)],['v',0,a,W+2*a,f0(a)]]});
-  e=[];rect(e,0,0,L,H+a);Ln(e,0,a,L,a,'DOBRA');F.push({nm:'PEÇA 3 – LATERAL',e,w:L,h:H+a,dims:[['h',0,L,0,f0(L)],['v',0,H+a,0,f0(H+a)],['v',0,a,L,f0(a)]]})}
+  e=[];Pl(e,[[0,0],[L,0],[L,H],[L+a,H],[L+a,H+a],[0,H+a]],1);Ln(e,0,H,L,H,'DOBRA');Ln(e,L,0,L,H,'DOBRA');F.push({nm:'PEÇA 3 – LATERAL',e,w:L+a,h:H+a,dims:[['h',0,L+a,0,f0(L+a)],['v',0,H+a,0,f0(H+a)],['v',H,H+a,L+a,f0(a)],['h',0,L,H+a,f0(L)]]})}
  return F}
 function planSheet(D){const e=[],F=flats(D),x0=16,x1=282,y0=40,y1=186;
  // posiciona: peça 1 à esquerda (vertical), demais empilhadas à direita
