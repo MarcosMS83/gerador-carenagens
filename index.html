@@ -1475,7 +1475,7 @@ function wallSk(o){/* parede com abas de solda: o.endTabs (abas nas pontas) ou o
 function skP3(o){/* lateral em perspectiva: comprimento recuando a 30°, altura vertical, aba da ponta vista de frente e aba de baixo ao longo */
  const e=[],Lv=46,Hv=22,Wa=5.5,u=[C30*Lv,S30*Lv],A=[0,0],B=u,C=[u[0],u[1]+Hv],D=[0,Hv];
  Pl(e,[A,B,C,D],1);Pl(e,[[0,0],[Wa,0],[Wa,Hv],[0,Hv]],1);Pl(e,[A,B,[B[0]+Wa,B[1]],[Wa,0]],1);
- Tx(e,u[0]/2-1.2,u[1]/2+Hv+1.6,f0(o.l),2.2,{r:30,l:'COTA'});Tx(e,-2.4,Hv/2,f0(o.h),2.2,{r:90,l:'COTA'});
+ Tx(e,u[0]/2+1.4,u[1]/2+Hv-2.6,f0(o.l),2.2,{r:30,l:'COTA'});Tx(e,-2.4,Hv/2,f0(o.h),2.2,{r:90,l:'COTA'});
  Tx(e,Wa/2-1.5,Hv+2.4,f0(o.aba),2,{l:'COTA'});Tx(e,B[0]+Wa+1,B[1]+.2,f0(o.aba),2,{a:'l',l:'COTA'});
  Tx(e,u[0]/2+2,u[1]/2+Hv/2+1,o.mat,2.4,{l:'MAT'});(o.lines||[]).forEach((t2,i)=>Tx(e,u[0]/2,-4-i*3,t2,2.2));return e}
 function skP2(o){/* cabeceira girada 180° na horizontal: aba longa em cima, abas das pontas voltadas para baixo */
