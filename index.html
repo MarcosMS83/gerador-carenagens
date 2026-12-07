@@ -1429,7 +1429,7 @@ let P=Object.assign({},DEF,store.get('bc.P')||{});
 const migr=o=>o;
 {const d=new Date();P.data=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
 let OFF=new Set(store.get('bc.off')||[]);
-let VIEWS=store.get('bc.views'); if(VIEWS===null)VIEWS=true;
+let VIEWS=false; /* planificação: opcional, desmarcada ao abrir */
 const n=k=>+String(P[k]).replace(',','.')||0;
 const f0=v=>String(Math.round(+v));
 const fm=v=>Math.round(v).toLocaleString('pt-BR');
@@ -1659,7 +1659,7 @@ $('#form').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)retur
 $$('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.p)));
 $('nav').addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;const ts=$$('.tab'),i=ts.findIndex(t=>t.getAttribute('aria-selected')=='true'),j=(i+(ev.key=='ArrowRight'?1:-1)+ts.length)%ts.length;show(ts[j].dataset.p);ts[j].focus()});
 R.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.id){t.checked?OFF.delete(t.dataset.id):OFF.add(t.dataset.id);store.set('bc.off',[...OFF]);refresh()}
- else if(t.id=='cViews'){VIEWS=t.checked;store.set('bc.views',VIEWS);refresh()}else if(t.dataset.lay){t.checked?HIDE.delete(t.dataset.lay):HIDE.add(t.dataset.lay);store.set('bc.hide',[...HIDE]);renderCad()}});
+ else if(t.id=='cViews'){VIEWS=t.checked;refresh()}else if(t.dataset.lay){t.checked?HIDE.delete(t.dataset.lay):HIDE.add(t.dataset.lay);store.set('bc.hide',[...HIDE]);renderCad()}});
 R.addEventListener('click',ev=>{const b=ev.target.closest('[data-all]');if(!b)return;if(b.dataset.all=='1')OFF.clear();else M.A.forEach(p=>OFF.add(p.id));store.set('bc.off',[...OFF]);refresh()});
 $('#bPdf').onclick=doPDF;$('#bPdf2').onclick=doPDF;$('#bDxf').onclick=doDXF;
 $('#bDwg').onclick=()=>{const d=$('#dlgDwg');d.showModal?d.showModal():d.setAttribute('open','')};$('#dwgX').onclick=()=>$('#dlgDwg').close();$('#dwgGo').onclick=()=>{$('#dlgDwg').close();doDXF()};
