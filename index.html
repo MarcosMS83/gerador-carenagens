@@ -13,6 +13,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
 :root{--req:light-dark(#ffe3e3,#3a1212);--reqB:light-dark(#f2a0a0,#8a3030);--opt:var(--field);--optB:var(--line);--auto:light-dark(#dcf3df,#0f2e16);--autoB:light-dark(#8fd19a,#2d6b3a)}
 
+body.pin .app>header{position:sticky!important;top:0!important;z-index:30!important;background:var(--bg)!important}
+body.pin .app>nav{position:sticky!important;top:var(--hh,0px)!important;z-index:29!important;background:var(--bg)!important}
+.pin-btn[aria-pressed=true]{border-color:var(--red)!important;color:var(--red)!important;font-weight:700}
+
 [hidden]{display:none!important}
 .home{min-height:100vh;display:flex;flex-direction:column;border-top:6px solid var(--red)}
 .home-in{flex:1;width:min(1100px,100%);margin:0 auto;padding:clamp(28px,6vw,72px) max(4vw,16px)}
@@ -1687,8 +1691,14 @@ const H=document.getElementById('home'),A={car:document.getElementById('app-car'
 const T={car:'Gerador de Carenagens',tq:'Gerador de Tanques',bc:'Gerador de Bacias'};
 function go(k){H.hidden=!!k;for(const[n,el]of Object.entries(A))el.hidden=n!==k;document.title=k?T[k]+' · MS Geradores':'MS Geradores · Engenharia';
  try{history.replaceState(null,'',k?'#'+({car:'carenagens',tq:'tanques',bc:'bacias'}[k]):location.pathname+location.search)}catch(e){}
- if(k&&window['__show_'+k])window['__show_'+k]('dados');window.scrollTo(0,0)}
+ if(k&&window['__show_'+k])window['__show_'+k]('dados');window.scrollTo(0,0);if(typeof hh=='function')setTimeout(hh,0)}
 document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(ev.target.closest('[data-home]'))go(null)});
+/* fixar painel superior */
+const PIN='ms.pinTop';let pin=false;try{pin=localStorage.getItem(PIN)==='1'}catch(e){}
+const pinBtns=[];for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(!hd)continue;const b=document.createElement('button');b.type='button';b.className='btn pin-btn';b.title='Mantém o topo (título, botões e abas) fixo ao rolar a página';hd.appendChild(b);pinBtns.push(b);b.addEventListener('click',()=>setPin(!pin))}
+function hh(){for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(hd&&!el.hidden)document.body.style.setProperty('--hh',hd.offsetHeight+'px')}}
+function setPin(v){pin=v;try{localStorage.setItem(PIN,v?'1':'0')}catch(e){}document.body.classList.toggle('pin',v);pinBtns.forEach(b=>{b.textContent=v?'📌 Painel fixo':'📌 Fixar painel';b.setAttribute('aria-pressed',v)});hh()}
+setPin(pin);addEventListener('resize',hh);document.addEventListener('click',()=>setTimeout(hh,0));
 const h=location.hash.slice(1);go(h=='carenagens'?'car':h=='tanques'?'tq':h=='bacias'?'bc':null);
 }
 </script>
