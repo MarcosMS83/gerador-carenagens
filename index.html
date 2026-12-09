@@ -15,7 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,Arial,
 
 body.pin .app>header{position:sticky!important;top:0!important;z-index:30!important;background:var(--bg)!important}
 body.pin .app>nav{position:sticky!important;top:var(--hh,0px)!important;z-index:29!important;background:var(--bg)!important}
-.pin-btn[aria-pressed=true]{border-color:var(--red)!important;color:var(--red)!important;font-weight:700}
+.app .pin-btn{padding:0!important;width:34px;min-width:0!important;height:34px;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;filter:grayscale(1);opacity:.6;align-self:center}
+.app .pin-btn[aria-pressed=true]{border-color:var(--red)!important;filter:none;opacity:1}
 
 [hidden]{display:none!important}
 .home{min-height:100vh;display:flex;flex-direction:column;border-top:6px solid var(--red)}
@@ -1695,9 +1696,9 @@ function go(k){H.hidden=!!k;for(const[n,el]of Object.entries(A))el.hidden=n!==k;
 document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(ev.target.closest('[data-home]'))go(null)});
 /* fixar painel superior */
 const PIN='ms.pinTop';let pin=false;try{pin=localStorage.getItem(PIN)==='1'}catch(e){}
-const pinBtns=[];for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(!hd)continue;const b=document.createElement('button');b.type='button';b.className='btn pin-btn';b.title='Mantém o topo (título, botões e abas) fixo ao rolar a página';hd.appendChild(b);pinBtns.push(b);b.addEventListener('click',()=>setPin(!pin))}
+const pinBtns=[];for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(!hd)continue;const b=document.createElement('button');b.type='button';b.className='btn pin-btn';const ex=hd.querySelector('.exp');ex?ex.insertBefore(b,ex.firstChild):hd.appendChild(b);pinBtns.push(b);b.addEventListener('click',()=>setPin(!pin))}
 function hh(){for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(hd&&!el.hidden)document.body.style.setProperty('--hh',hd.offsetHeight+'px')}}
-function setPin(v){pin=v;try{localStorage.setItem(PIN,v?'1':'0')}catch(e){}document.body.classList.toggle('pin',v);pinBtns.forEach(b=>{b.textContent=v?'📌 Painel fixo':'📌 Fixar painel';b.setAttribute('aria-pressed',v)});hh()}
+function setPin(v){pin=v;try{localStorage.setItem(PIN,v?'1':'0')}catch(e){}document.body.classList.toggle('pin',v);pinBtns.forEach(b=>{b.textContent='📌';b.title=v?'Painel fixo – clique para soltar':'Fixar painel superior';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',v)});hh()}
 setPin(pin);addEventListener('resize',hh);document.addEventListener('click',()=>setTimeout(hh,0));
 const h=location.hash.slice(1);go(h=='carenagens'?'car':h=='tanques'?'tq':h=='bacias'?'bc':null);
 }
