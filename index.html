@@ -1694,6 +1694,10 @@ function go(k){H.hidden=!!k;for(const[n,el]of Object.entries(A))el.hidden=n!==k;
  try{history.replaceState(null,'',k?'#'+({car:'carenagens',tq:'tanques',bc:'bacias'}[k]):location.pathname+location.search)}catch(e){}
  if(k&&window['__show_'+k])window['__show_'+k]('dados');window.scrollTo(0,0);if(typeof hh=='function')setTimeout(hh,0)}
 document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(ev.target.closest('[data-home]'))go(null)});
+/* lembra a posição de rolagem de cada aba */
+const SCR={};document.addEventListener('click',ev=>{const t=ev.target.closest('.app .tab[data-p]');if(!t)return;const app=t.closest('.app'),cur=app.querySelector('.tab[aria-selected=true]');
+ if(cur)SCR[app.id+':'+cur.dataset.p]=scrollY;const k=app.id+':'+t.dataset.p;if(cur===t)return;
+ const go2=()=>window.scrollTo(0,SCR[k]||0);requestAnimationFrame(()=>{go2();setTimeout(go2,60)})},true);
 /* fixar painel superior */
 const PIN='ms.pinTop';let pin=false;try{pin=localStorage.getItem(PIN)==='1'}catch(e){}
 const pinBtns=[];for(const el of Object.values(A)){const hd=el.querySelector(':scope>header');if(!hd)continue;const b=document.createElement('button');b.type='button';b.className='btn pin-btn';const ex=hd.querySelector('.exp');ex?ex.insertBefore(b,ex.firstChild):hd.appendChild(b);pinBtns.push(b);b.addEventListener('click',()=>setPin(!pin))}
