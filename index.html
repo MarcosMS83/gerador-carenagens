@@ -806,7 +806,7 @@ function chassiLat(D){const e=[],V='VISTA',L=D.L,Hb=n('Hb'),H=D.H,pA=n('posAlt')
  {const dx=105/Math.tan(Math.PI/3),tw2=(147+2*dx)/2;[.2,.8].forEach(f=>{const c=L*f;Pl(e,[[X(c-tw2),Y(0)],[X(c+tw2),Y(0)],[X(c+73.5),Y(-105)],[X(c-73.5),Y(-105)]],1,V);Ln(e,X(c),Y(-117),X(c),Y(-93),'EIXO')});dimH(e,X(0),X(L*.2),Y(-105),Y(-105)-3,fd(L*.2)+' (0,2 x C)',1.3);dimH(e,X(L*.8),X(L),Y(-105),Y(-105)-3,fd(L*.2)+' (0,2 x C)',1.3)};
  rect(e,X(0),Y(Hb),X(35),Y(Hb+H),V);
  {const dh=Math.min(n('divGerH'),H),x1=L-n('trasD'),yt=Hb+H;rect(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),V);Ln(e,X(x1),Y(yt-dh),X(x1+40),Y(yt),'EIXO');Ln(e,X(x1),Y(yt),X(x1+40),Y(yt-dh),'EIXO');Tx(e,X(x1)-1.6,Y(yt-dh/2),'PEÇA 10',1.4,{r:90});Ln(e,X(0),Y(yt),X(L),Y(yt),'EIXO');Tx(e,X(L*.3),Y(yt)+1.2,'TETO DA CARENAGEM',1.3,{v:'b'});K('divGerH')&&dimV(e,Y(yt-dh),Y(yt),X(x1+40),X(x1+40)+3,f0(n('divGerH')),1.2);K('trasD')&&dimH(e,X(x1),X(L),Y(yt),Y(yt)+3,f0(n('trasD')),1.2)}
- [-20,0,20].forEach(d=>Ln(e,X(g+d),Y(0),X(g+d),Y(Hb+H-40),V));
+ [-20,0,20].forEach(d=>Ln(e,X(g+d),Y(0),X(g+d),Y(Hb+H-40),V));Ln(e,X(g-20),Y(Hb+H-40),X(g+20),Y(Hb+H-40),V);dimV(e,Y(Hb+H-40),Y(Hb+H),X(g+20),X(g+20)+3,'40',1.2);
  const blk=(c,y,w,h,lab,side,hl)=>{rect(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);if(lab)dimIn(e,X(c-w/2),X(c+w/2),Y(y+h*.35),lab,1.2);
   if(hl){const xs=side<0?X(c-w/2)-2.2:X(c+w/2)+2.2;dimV(e,Y(y),Y(y+h),side<0?X(c-w/2):X(c+w/2),xs,hl,1.2)}return y+h};
  const cox=(c,y)=>{const w=110,h=n('coxH');rect(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);Ln(e,X(c-w/2),Y(y),X(c+w/2),Y(y+h),V);Ln(e,X(c-w/2),Y(y+h),X(c+w/2),Y(y),V);return y+h};
