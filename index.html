@@ -778,6 +778,8 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
  K('L')&&dimH(e,X(b0),X(top+L),Y(0),Y(0)-10,f0(L)+'  (= 40 + '+f0(D.vao)+' + '+f0(n('batC'))+' + '+f0(D.vao)+' + '+f0(n('trasD'))+')');K('vaoW')&&dimH(e,X(b0+40),X(b0+40+D.vao),Y(yb+n('batH')),Y(yb+n('batH'))+3,f0(D.vao),1.5);
  K('batH')&&dimV(e,Y(yb+n('batH')),Y(yt-n('batH')),X(b0+40+D.vao),X(b0+40+D.vao)-3,f0(H-2*n('batH')),1.5);
  Tx(e,X(tx)-1,Y(yt)+1.5,'ESCAPE Ø'+String(n('escPol')).replace('.',',')+'"',1.3,{a:'r'});
+ K('escPol')&&dimH(e,X(tx),X(tx+td),Y(yt+150),Y(yt+150)+2.5,'Ø'+String(n('escPol')).replace('.',',')+'" ('+f0(td)+')',1.2);
+ if(n('hTampa')>0){const ht=n('hTampa');Ln(e,X(top-220),Y(ht),X(top+60),Y(ht),'EIXO');Tx(e,X(top-62)-1,Y(ht)-1.3,'TAMPA DO RADIADOR',1.1,{a:'r'});K('hTampa')&&dimV(e,Y(0),Y(ht),X(top-60),X(top-60),f0(ht),1.3)}
  if(CANH()>H||CANH()<=0)Pl(e,[[X(0),Y(yt-CANH())],[X(0),Y(yt)],[X(top),Y(yt)],[X(top),Y(yb)]],1,'ERRO');
  if(D.vao<=0||D.doorH<=0){rect(e,X(b0+40),Y(yb),X(top+L-n('trasD')),Y(yt),'ERRO');Tx(e,X(b0+L/2),Y(yb)+2,'PEÇAS SOBREPOSTAS',1.6,{l:'ERRO'})}
  Tx(e,ox,Y(yt)+14,`VISTA LATERAL  –  ESC 1:${s}`,2.2,{a:'l'});
