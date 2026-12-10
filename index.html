@@ -279,6 +279,17 @@ dialog p{margin:0 0 12px;font-size:15px}
 @media(max-width:900px){.dados{grid-template-columns:1fr}.work{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--line)}.vp{min-height:70vh}.pages{max-height:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.help{position:sticky;top:12px;z-index:5;border:1px solid var(--line);background:var(--panel);padding:10px 12px 8px;margin-bottom:18px}
+.help svg{width:100%;height:auto;display:block;color:var(--ink);max-height:300px}
+.help .g{stroke:currentColor;opacity:.45;fill:none;stroke-width:1.1}
+.help .e{stroke:#e4002b;opacity:.55;stroke-width:.8}
+.help .r{stroke:#e4002b;fill:none;stroke-width:1.7}
+.help .t{fill:#e4002b;font:700 12px system-ui,sans-serif}
+.help .gt{fill:currentColor;opacity:.55;font:9px system-ui,sans-serif}
+.help .dxf{background:#fff;border:1px solid var(--line)}
+.help .hh{font-weight:600;font-size:13px;margin-bottom:4px}
+.help .note{margin:4px 0 0}
+label.f.hl{outline:2px solid var(--red);outline-offset:1px}
 
 }
 </style>
@@ -330,7 +341,7 @@ dialog p{margin:0 0 12px;font-size:15px}
       <p class="note">Blank = desenvolvimento aproximado (largura + abas + retornos), sem desconto de dobra. Peso com aço 7,85 kg/dm³.</p>
       <table class="stack"><thead><tr><th>Peça</th><th>Descrição</th><th>Qtd</th><th>Medidas (mm)</th><th>Chapa</th><th>Blank ≈ (mm)</th><th>Chapa ITE</th><th>Peso ≈</th></tr></thead><tbody id="tb"></tbody></table>
       <p class="note" id="tot"></p>
-      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,application/json" hidden></div>
+      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bSaveT">Exportar parâmetros (.txt)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,.txt,application/json,text/plain" hidden></div>
       <p class="note">Valores iniciais = projeto Carenagem Isolada Volvo 1642 (Pedro). Ajuste as medidas e todas as peças são recalculadas.</p>
     </div>
   </div>
@@ -413,7 +424,7 @@ dialog p{margin:0 0 12px;font-size:15px}
         <p class="note" id="tot"></p></div>
       <div class="blk"><h2>Plano de corte</h2><p id="plan" style="margin:0 0 6px"></p>
         <p class="note">Encaixe automático em faixas, com o espaço entre peças informado. Confira o arranjo na aba 3 ou no DXF de corte 1:1.</p></div>
-      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,application/json" hidden></div>
+      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bSaveT">Exportar parâmetros (.txt)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,.txt,application/json,text/plain" hidden></div>
       <p class="note">Valores iniciais = projeto do tanque #16 galvanizado: 2 laterais + 1 central de 790 mm, 950 × 230, tampa 945 × 2355 com aba de 10.</p>
     </div>
   </div>
@@ -489,13 +500,14 @@ dialog p{margin:0 0 12px;font-size:15px}
   <div class="dados">
     <div id="form"></div>
     <div>
+      
       <h2>Verificações ITE-002</h2>
       <ul class="checks" id="checks"></ul>
       <h2>Lista de peças</h2>
       <p class="note">Blank = desenvolvimento pelas medidas externas, sem desconto de dobra. Peso com aço 7,85 kg/dm³.</p>
       <table class="stack"><thead><tr><th>Peça</th><th>Descrição</th><th>Qtd</th><th>Medidas (mm)</th><th>Chapa</th><th>Blank ≈ (mm)</th><th>Chapa ITE</th><th>Peso ≈</th></tr></thead><tbody id="tb"></tbody></table>
       <p class="note" id="tot"></p>
-      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,application/json" hidden></div>
+      <div class="mini"><button id="bSaveJ">Salvar projeto (.json)</button><button id="bSaveT">Exportar parâmetros (.txt)</button><button id="bLoadJ">Abrir projeto</button><button id="bReset">Voltar ao padrão</button><input type="file" id="fJ" accept=".json,.txt,application/json,text/plain" hidden></div>
       <p class="note">Valores iniciais = desenho BACIA DE CONTENÇÃO 3261 (1300 × 3000 × 190, #14). Até onde a chapa permite sai em 1 peça; acima disso, em 3 peças.</p>
     </div>
   </div>
@@ -974,8 +986,12 @@ R.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.id){t.checked?OF
 R.addEventListener('click',ev=>{const b=ev.target.closest('[data-all]');if(!b)return;if(b.dataset.all=='1')OFF.clear();else M.A.forEach(p=>OFF.add(p.id));store.set('car.off',[...OFF]);refresh()});
 $('#bPdf').onclick=doPDF;$('#bPdf2').onclick=doPDF;$('#bDxf').onclick=doDXF;
 $('#bDwg').onclick=()=>{const d=$('#dlgDwg');d.showModal?d.showModal():d.setAttribute('open','')};$('#dwgX').onclick=()=>$('#dlgDwg').close();$('#dwgGo').onclick=()=>{$('#dlgDwg').close();doDXF()};
-$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));$('#bLoadJ').onclick=()=>$('#fJ').click();
-$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=migr(JSON.parse(await f.text()));P=Object.assign({},DEF,o);store.set('car.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
+$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));
+const toTXT=()=>{const L=['# '+document.title+' – parâmetros do projeto','# Gerado em '+new Date().toLocaleString('pt-BR'),'# Para refazer o projeto: botão "Abrir projeto" e escolha este arquivo.','# Formato: chave = valor (as linhas com # são comentários)',''];
+ FIELDS.forEach(([g,fs])=>{L.push('# ===== '+g+' =====');fs.forEach(([k,lab,d,u])=>{L.push('# '+lab+(u?' ['+u+']':''));L.push(k+' = '+String(P[k]??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n'))});L.push('')});return L.join('\r\n')};
+const fromTXT=t=>{const o={};t.split(/\r?\n/).forEach(l=>{if(/^\s*(#|$)/.test(l))return;const i=l.indexOf('=');if(i<0)return;const k=l.slice(0,i).trim();if(!(k in DEF))return;o[k]=l.slice(i+1).trim().replace(/\\n/g,'\n').replace(/\\\\/g,'\\')});if(!Object.keys(o).length)throw new Error('vazio');return o};
+$('#bSaveT').onclick=()=>save(base()+'.txt',toTXT());$('#bLoadJ').onclick=()=>$('#fJ').click();
+$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const tx=await f.text(),o=migr((/\.txt$/i.test(f.name)||!/^\s*\{/.test(tx))?fromTXT(tx):JSON.parse(tx));P=Object.assign({},DEF,o);store.set('car.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
 $('#bReset').onclick=()=>{P=Object.assign({},DEF);store.set('car.P',P);renderForm();refresh();toast('Valores do projeto padrão restaurados.')};
 // pan/zoom
 const svg=$('#cad');const pt=ev=>{const r=svg.getBoundingClientRect(),sx=VB.w/r.width,sy=VB.h/r.height,s=Math.max(sx,sy),ox=(r.width*s-VB.w)/2,oy=(r.height*s-VB.h)/2;return[VB.x-ox+(ev.clientX-r.left)*s,VB.y-oy+(ev.clientY-r.top)*s,s]};
@@ -1510,8 +1526,12 @@ R.addEventListener('change',ev=>{const t=ev.target;
 $('#bPdf').onclick=doPDF;$('#bPdf2').onclick=doPDF;$('#bDxf').onclick=doDXF;$('#bCut').onclick=doCut;
 $('#bDwg').onclick=()=>{const d=$('#dlgDwg');d.showModal?d.showModal():d.setAttribute('open','')};$('#dwgX').onclick=()=>$('#dlgDwg').close();
 $('#dwgGo').onclick=()=>{$('#dlgDwg').close();doDXF()};$('#dwgCut').onclick=()=>{$('#dlgDwg').close();doCut()};
-$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));$('#bLoadJ').onclick=()=>$('#fJ').click();
-$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());P=Object.assign({},DEF,o);store.set('tq.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
+$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));
+const toTXT=()=>{const L=['# '+document.title+' – parâmetros do projeto','# Gerado em '+new Date().toLocaleString('pt-BR'),'# Para refazer o projeto: botão "Abrir projeto" e escolha este arquivo.','# Formato: chave = valor (as linhas com # são comentários)',''];
+ FIELDS.forEach(([g,fs])=>{L.push('# ===== '+g+' =====');fs.forEach(([k,lab,d,u])=>{L.push('# '+lab+(u?' ['+u+']':''));L.push(k+' = '+String(P[k]??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n'))});L.push('')});return L.join('\r\n')};
+const fromTXT=t=>{const o={};t.split(/\r?\n/).forEach(l=>{if(/^\s*(#|$)/.test(l))return;const i=l.indexOf('=');if(i<0)return;const k=l.slice(0,i).trim();if(!(k in DEF))return;o[k]=l.slice(i+1).trim().replace(/\\n/g,'\n').replace(/\\\\/g,'\\')});if(!Object.keys(o).length)throw new Error('vazio');return o};
+$('#bSaveT').onclick=()=>save(base()+'.txt',toTXT());$('#bLoadJ').onclick=()=>$('#fJ').click();
+$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const tx=await f.text(),o=(/\.txt$/i.test(f.name)||!/^\s*\{/.test(tx))?fromTXT(tx):JSON.parse(tx);P=Object.assign({},DEF,o);store.set('tq.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
 $('#bReset').onclick=()=>{P=Object.assign({},DEF);store.set('tq.P',P);renderForm();refresh();toast('Valores do projeto padrão restaurados.')};
 const svg=$('#cad');const pt=ev=>{const r=svg.getBoundingClientRect(),sx=VB.w/r.width,sy=VB.h/r.height,s=Math.max(sx,sy),ox=(r.width*s-VB.w)/2,oy=(r.height*s-VB.h)/2;return[VB.x-ox+(ev.clientX-r.left)*s,VB.y-oy+(ev.clientY-r.top)*s,s]};
 const zoom=(f,cx,cy)=>{VB={x:cx-(cx-VB.x)*f,y:cy-(cy-VB.y)*f,w:VB.w*f,h:VB.h*f};setVB()};
@@ -1554,7 +1574,6 @@ const n=k=>+String(P[k]).replace(',','.')||0;
 const f0=v=>String(Math.round(+v));
 const fm=v=>Math.round(v).toLocaleString('pt-BR');
 
-
 /* ---------- geometria básica ---------- */
 const cv=document.createElement('canvas').getContext('2d');cv.font='100px Arial, Helvetica, sans-serif';
 const tw=(s,h)=>cv.measureText(s).width/100*(h/0.716);
@@ -1572,6 +1591,7 @@ function bb(E){let a=1e9,b=1e9,c=-1e9,d=-1e9;const ad=(x,y)=>{a=Math.min(a,x);b=
 function arw(e,x,y,ang,l='COTA'){const L=1.5,w=.32,c=Math.cos(ang),s=Math.sin(ang),bx=x-L*c,by=y-L*s;Sd(e,[[x,y],[bx-w*s,by+w*c],[bx+w*s,by-w*c]],l)}
 function dimH(e,x1,x2,yR,yD,txt,h=1.8){if(x1>x2)[x1,x2]=[x2,x1];const s=Math.sign(yD-yR)||1;Ln(e,x1,yR+s*.8,x1,yD+s*1,'COTA');Ln(e,x2,yR+s*.8,x2,yD+s*1,'COTA');Ln(e,x1,yD,x2,yD,'COTA');arw(e,x1,yD,Math.PI);arw(e,x2,yD,0);if(txt&&x2-x1<tw(txt,h)+1.5)Tx(e,x1-1,yD+.6,txt,h,{a:'r',v:'b',l:'COTA'});else Tx(e,(x1+x2)/2,yD+.6,txt,h,{v:'b',l:'COTA'})}
 function dimV(e,y1,y2,xR,xD,txt,h=1.8){if(y1>y2)[y1,y2]=[y2,y1];const s=Math.sign(xD-xR)||1;Ln(e,xR+s*.8,y1,xD+s*1,y1,'COTA');Ln(e,xR+s*.8,y2,xD+s*1,y2,'COTA');Ln(e,xD,y1,xD,y2,'COTA');arw(e,xD,y1,-Math.PI/2);arw(e,xD,y2,Math.PI/2);Tx(e,xD-.6,(y1+y2)/2,txt,h,{v:'b',r:90,l:'COTA'})}
+let DK=null;const K=k=>(DK=k,true);{const _dH=dimH,_dV=dimV;dimH=function(e,...a){const tg=DK;DK=null;const i0=e.length;_dH(e,...a);if(tg)for(let i=i0;i<e.length;i++)e[i].k=tg};dimV=function(e,...a){const tg=DK;DK=null;const i0=e.length;_dV(e,...a);if(tg)for(let i=i0;i<e.length;i++)e[i].k=tg}}
 
 /* ---------- croquis (estilo do desenho da bacia) ---------- */
 let KS=.015;const ks=v=>Math.max(.6,v*KS);
@@ -1692,7 +1712,6 @@ function build(){const{D,A}=parts();const C=checksOf(D,A);A.forEach(p=>{const r=
  sheets.forEach((s,i)=>{const f=[];frame(f,i,sheets.length,s);s.all=[...f,...s.e]});
  M={D,A,C,sheets}}
 
-/* ---------- UI: formulário ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const REQ=new Set(['den','W','L','H']);
 function renderForm(){$('#form').innerHTML='<div class="legend"><span><i style="background:var(--req);border-color:var(--reqB)"></i>Imprescindível (informar em cada projeto)</span><span><i style="background:var(--auto);border-color:var(--autoB)"></i>Ajustado automaticamente</span><span><i style="background:var(--field);border-color:var(--line)"></i>Demais</span></div>'+FIELDS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,lab,d,u,t,opts])=>`<label class="f ${k=='data'?'auto':REQ.has(k)?'req':'opt'}" data-f="${k}"><span>${lab}</span><span class="w">${t=='c'?`<input type="checkbox" data-k="${k}"${P[k]!='0'?' checked':''}>`:t=='a'?`<textarea data-k="${k}" rows="3">${esc(P[k])}</textarea>`:t=='s'?`<select data-k="${k}">${opts.map(o=>`<option${o==P[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='t'?'type="text"':'type="number" inputmode="decimal" step="any"'} value="${esc(P[k])}">`}${u?`<em>${u}</em>`:''}</span></label>`).join('')}</div>${g=='Bacia (medidas externas)'?'<div class="derived" id="der"></div>':''}</fieldset>`).join('')}
@@ -1720,7 +1739,8 @@ function renderPrint(){$('#pages').innerHTML=M.sheets.map((sh,i)=>`<div class="p
 function renderLayers(){$('#layers').innerHTML=Object.entries(LAY).map(([k,v])=>`<label><input type="checkbox" data-lay="${k}"${HIDE.has(k)?'':' checked'}><span><span style="display:inline-block;width:10px;height:10px;background:${ACI[v.c]};border:1px solid #555;margin-right:6px"></span>${v.n}</span></label>`).join('')}
 
 let cur='dados';
-function refresh(){build();renderData();renderLists();if(cur=='cad')renderCad();if(cur=='print')renderPrint()}
+let HCUR='L';
+function refresh(){build();renderData();if(typeof showHelp=='function')showHelp(HCUR);renderLists();if(cur=='cad')renderCad();if(cur=='print')renderPrint()}
 function show(p){cur=p;$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.p==p));$$('section[role=tabpanel]').forEach(s=>s.classList.toggle('on',s.id=='p-'+p));if(p=='cad')renderCad();if(p=='print')renderPrint();}
 
 /* ---------- exportadores ---------- */
@@ -1783,8 +1803,12 @@ R.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.id){t.checked?OF
 R.addEventListener('click',ev=>{const b=ev.target.closest('[data-all]');if(!b)return;if(b.dataset.all=='1')OFF.clear();else M.A.forEach(p=>OFF.add(p.id));store.set('bc.off',[...OFF]);refresh()});
 $('#bPdf').onclick=doPDF;$('#bPdf2').onclick=doPDF;$('#bDxf').onclick=doDXF;
 $('#bDwg').onclick=()=>{const d=$('#dlgDwg');d.showModal?d.showModal():d.setAttribute('open','')};$('#dwgX').onclick=()=>$('#dlgDwg').close();$('#dwgGo').onclick=()=>{$('#dlgDwg').close();doDXF()};
-$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));$('#bLoadJ').onclick=()=>$('#fJ').click();
-$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=migr(JSON.parse(await f.text()));P=Object.assign({},DEF,o);store.set('bc.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
+$('#bSaveJ').onclick=()=>save(base()+'.json',JSON.stringify(P,null,1));
+const toTXT=()=>{const L=['# '+document.title+' – parâmetros do projeto','# Gerado em '+new Date().toLocaleString('pt-BR'),'# Para refazer o projeto: botão "Abrir projeto" e escolha este arquivo.','# Formato: chave = valor (as linhas com # são comentários)',''];
+ FIELDS.forEach(([g,fs])=>{L.push('# ===== '+g+' =====');fs.forEach(([k,lab,d,u])=>{L.push('# '+lab+(u?' ['+u+']':''));L.push(k+' = '+String(P[k]??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n'))});L.push('')});return L.join('\r\n')};
+const fromTXT=t=>{const o={};t.split(/\r?\n/).forEach(l=>{if(/^\s*(#|$)/.test(l))return;const i=l.indexOf('=');if(i<0)return;const k=l.slice(0,i).trim();if(!(k in DEF))return;o[k]=l.slice(i+1).trim().replace(/\\n/g,'\n').replace(/\\\\/g,'\\')});if(!Object.keys(o).length)throw new Error('vazio');return o};
+$('#bSaveT').onclick=()=>save(base()+'.txt',toTXT());$('#bLoadJ').onclick=()=>$('#fJ').click();
+$('#fJ').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const tx=await f.text(),o=migr((/\.txt$/i.test(f.name)||!/^\s*\{/.test(tx))?fromTXT(tx):JSON.parse(tx));P=Object.assign({},DEF,o);store.set('bc.P',P);renderForm();refresh();toast('Projeto carregado.')}catch(e){toast('Arquivo inválido.')}ev.target.value=''};
 $('#bReset').onclick=()=>{P=Object.assign({},DEF);store.set('bc.P',P);renderForm();refresh();toast('Valores do projeto padrão restaurados.')};
 // pan/zoom
 const svg=$('#cad');const pt=ev=>{const r=svg.getBoundingClientRect(),sx=VB.w/r.width,sy=VB.h/r.height,s=Math.max(sx,sy),ox=(r.width*s-VB.w)/2,oy=(r.height*s-VB.h)/2;return[VB.x-ox+(ev.clientX-r.left)*s,VB.y-oy+(ev.clientY-r.top)*s,s]};
@@ -1797,6 +1821,97 @@ svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercan
 $('#zIn').onclick=()=>zoom(1/1.3,VB.x+VB.w/2,VB.y+VB.h/2);$('#zOut').onclick=()=>zoom(1.3,VB.x+VB.w/2,VB.y+VB.h/2);$('#zExt').onclick=zExt;
 new ResizeObserver(()=>{if(cur=='cad'&&VB)zExt()}).observe($('#vp'));
 
+/* ---------- ajuda visual: desenho de onde fica cada medida ---------- */
+const HV=(()=>{
+ const g=(s)=>s, L=(x1,y1,x2,y2,c='g')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`,
+  R=(x,y,w,h,c='g')=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`,
+  PL=(pts,c='g')=>`<polyline class="${c}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`,
+  T=(x,y,t,c='gt',r=0,a='middle')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}"${r?` transform="rotate(${r} ${x} ${y})"`:''}>${t}</text>`;
+ const dH=(x1,x2,y,yd,t)=>L(x1,y,x1,yd+(yd<y?-3:3),'e')+L(x2,y,x2,yd+(yd<y?-3:3),'e')+`<line class="r" x1="${x1}" y1="${yd}" x2="${x2}" y2="${yd}" marker-start="url(#ha)" marker-end="url(#ha)"/>`+T((x1+x2)/2,yd+(yd<y?-5:13),t,'t');
+ const dV=(y1,y2,x,xd,t)=>L(x,y1,xd+(xd<x?-3:3),y1,'e')+L(x,y2,xd+(xd<x?-3:3),y2,'e')+`<line class="r" x1="${xd}" y1="${y1}" x2="${xd}" y2="${y2}" marker-start="url(#ha)" marker-end="url(#ha)"/>`+T(xd+(xd<x?-5:13),(y1+y2)/2,t,'t',-90);
+ const hl=(s)=>s.replace(/class="g"/g,'class="r2"');
+ /* vista lateral */
+ const lat=(k)=>{let s='';const fx=20,ce=95,ab=112,bx=95,be=375,yt=60,yb=190,yB=205,canY=125;
+  // canoa + teto
+  s+=PL([[fx,canY],[fx,yt],[be,yt],[be,yb]])+PL([[fx,canY],[ce,yb]])+L(ce,yb,be,yb)+L(ab,yt,ab,yt+8);
+  s+=R(bx,yb,be-bx,yB-yb);s+=T(55,yt+40,'CANOA');s+=T(fx+3,canY+18,'1A','gt',0,'start');
+  // zonas
+  const x0=bx+3,v=104,bc=32,td=37,bh=26;let x=x0;
+  const zone=(x)=>R(x,yt,v,bh)+R(x,yb-bh,v,bh)+R(x+3,yt+bh+3,v-6,yb-yt-2*bh-6)+T(x+v/2,(yt+yb)/2+4,'PORTA (5)');
+  s+=L(x0,yt,x0,yb)+zone(x0)+R(x0+v,yt,bc,yb-yt)+zone(x0+v+bc)+R(x0+2*v+bc,yt,td,yb-yt);
+  const p7=x0+2*v+bc;s+=R(p7,yt,4,52)+T(p7+td/2,yb-6,'7');s+=R(p7+6.5,yt+10,24,39)+[1,2,3,4,5,6].map(i=>L(p7+8,yt+10+i*5.6,p7+29,yt+10+i*5.6)).join('');
+  s+=R(320,yt-14,10,14)+T(325,yt-18,'ESCAPE');s+=T(x0+v/2,yt+bh-8,'4')+T(x0+v+bc/2,(yt+yb)/2+30,'6');
+  const D={L:()=>dH(bx,be,yB,yB+16,v1('L')),Hb:()=>dV(yb,yB,be,be+14,v1('Hb')),Htot:()=>dV(yt,yB,be,be+16,v1('Htot')),
+   hTampa:()=>L(bx-14,yt+22,bx+14,yt+22,'r')+T(bx-16,yt+25,'tampa do radiador','gt',0,'end')+dV(yt+22,yB,bx,bx-10,v1('hTampa')),
+   escPol:()=>dH(320,330,yt-14,yt-24,v1('escPol')),
+   canC:()=>dH(fx,ce,yt,yt-14,v1('canC')),canAba:()=>dH(ce,ab,yt,yt-14,v1('canAba')),canH:()=>dV(yt,canY,fx,fx-10,v1('canH')),
+   angC:()=>`<path class="r" d="M ${fx} ${canY-16} A 16 16 0 0 1 ${fx+11} ${canY+12}"/>`+T(fx+16,canY-6,v1('angC'),'t',0,'start'),
+   batH:()=>dV(yt,yt+bh,x0,x0+10,v1('batH')),vaoW:()=>dH(x0,x0+v,yb,yb+14,P.vaoW>0?v1('vaoW'):'auto'),
+   batC:()=>dH(x0+v,x0+v+bc,yb,yb+14,v1('batC')),trasD:()=>dH(p7,p7+td,yb,yb+14,v1('trasD')),p7f:()=>dH(p7,p7+td,yb,yb+14,'fundo '+(P.p7f>0?v1('p7f'):'auto')),
+   folga:()=>`<circle class="r" cx="${x0+3}" cy="${yt+bh+3}" r="7"/>`+T(x0+14,yt+bh+20,'folga '+v1('folga'),'t',0,'start'),
+   vlW:()=>dH(p7+6.5,p7+30.5,yt+49,yt+60,v1('vlW')),vlH:()=>dV(yt+10,yt+49,p7+30.5,p7+44,v1('vlH')),vlTop:()=>dV(yt,yt+10,p7+30.5,p7+44,v1('vlTop')),vlQ:()=>T(p7+18,yt+30,'×'+v1('vlQ'),'t'),
+   divGerH:()=>dV(yt,yt+52,p7,p7-8,v1('divGerH')),
+   posG:()=>L(bx+132,yb,bx+132,yB,'r')+dH(bx,bx+132,yB,yB+16,v1('posG'))};
+  return s+(D[k]?D[k]():'')};
+ /* vista traseira */
+ const tras=(k)=>{let s='';const x1=110,x2=290,yt=40,yb=190,yB=205,vt=yt+16,vh=78,vy2=vt+vh;
+  s+=R(x1,yt,x2-x1,yb-yt)+R(x1,yb,x2-x1,yB-yb)+R(x1+22,vt,x2-x1-44,vh);for(let y=vt+8;y<vy2;y+=8)s+=L(x1+26,y,x2-26,y);
+  s+=T((x1+x2)/2,yb-30,'TRASEIRA');
+  const D={Wcar:()=>dH(x1,x2,yB,yB+16,v1('Wcar')),venTop:()=>dV(yt,vt,x2-22,x2+12,v1('venTop')),venH:()=>dV(vt,vy2,x1+22,x1-12,v1('venH')),
+   venFolga:()=>L(x1+22,vy2+5,x2-22,vy2+5,'r')+dV(vy2,vy2+5,x2-22,x2+12,v1('venFolga')),passo:()=>dV(vt+8,vt+16,x2-26,x2+12,v1('passo')),
+   venAdQ:()=>T(200,vy2+40,v1('venAdQ')+' aletas adicionais','t'),venAdC:()=>T(200,vy2+40,'aletas adicionais com '+v1('venAdC'),'t'),
+   divGerH:()=>dV(vt,vy2,x1+22,x1-12,'veneziana = '+v1('venH'))};
+  return s+(D[k]?D[k]():'')};
+ /* vista frontal (radiador) */
+ const front=(k)=>{let s='';const x1=110,x2=290,yt=40,yb=190,yB=205,sc=150/2000;const cw=910*sc*1.35,ch=900*sc,cy2=yB-787*sc,cy1=cy2-ch,cx1=200-cw/2,cx2=200+cw/2,tp=yB-1817*sc;
+  s+=R(x1,yt,x2-x1,yb-yt)+R(x1,yb,x2-x1,yB-yb)+R(cx1,cy1,cw,ch)+L(cx1,cy1,cx2,cy2)+L(cx1,cy2,cx2,cy1)+T(200,cy2-6,'COLMEIA')+L(cx1-20,tp,cx2+20,tp)+T(cx2+22,tp+3,'tampa do radiador','gt',0,'start');
+  const D={colW:()=>dH(cx1,cx2,cy2,cy2+16,v1('colW')),colH:()=>dV(cy1,cy2,cx2,cx2+14,v1('colH')),hCol:()=>dV(cy2,yB,cx1,cx1-14,v1('hCol')),
+   hTampa:()=>dV(tp,yB,cx2-8,x2+14,v1('hTampa')),Wcar:()=>dH(x1,x2,yB,yB+16,v1('Wcar')),Hb:()=>dV(yb,yB,x1,x1-14,v1('Hb')),
+   cabos:()=>R(x1+10,yb-22,40,14,'r')+T(x1+30,yb-26,'cabos '+v1('cabos'),'t')};
+  return s+(D[k]?D[k]():'')};
+ /* chassi visto de cima */
+ const top=(k)=>{let s='';const x1=30,x2=370,y1=60,y2=180,pf=10,tx=[96,240,300],tw=14,ap=3;
+  s+=R(x1,y1,x2-x1,y2-y1)+L(x1,y1+pf,x2,y1+pf)+L(x1,y2-pf,x2,y2-pf);
+  tx.forEach((x,i)=>{s+=R(x-tw/2,y1+pf-ap,tw,y2-y1-2*pf+2*ap);const c=i==0?34:22;[120-c,120+c].forEach(y=>s+=L(x-4,y-4,x+4,y+4)+L(x-4,y+4,x+4,y-4))});
+  s+=T(tx[0],y2+26,'TRAV. ALTERNADOR')+T(tx[1]+30,y2+26,'TRAV. MOTOR');
+  const D={posAlt:()=>dH(x1,tx[0],y1,y1-14,v1('posAlt')),d12:()=>dH(tx[0],tx[1],y1,y1-14,v1('d12')),d23:()=>dH(tx[1],tx[2],y1,y1-14,v1('d23')),
+   coxAlt:()=>dV(86,154,tx[0],tx[0]-16,v1('coxAlt')),coxMot:()=>dV(98,142,tx[1],tx[1]-16,v1('coxMot')),
+   perfL:()=>dV(y1,y1+pf,x2,x2+12,v1('perfL')),apoio:()=>`<circle class="r" cx="${tx[2]}" cy="${y1+pf}" r="8"/>`+T(tx[2]+12,y1-2,'apoio '+v1('apoio')+' sobre o perfil','t',0,'start'),
+   posG:()=>L(x1+150,y1,x1+150,y2,'r')+dH(x1,x1+150,y2,y2+12,v1('posG')),L:()=>dH(x1,x2,y2,y2+12,v1('L')),Wcar:()=>dV(y1,y2,x1,x1-12,v1('Wcar'))};
+  return s+(D[k]?D[k]():'')};
+ /* base em corte: pilha de apoios */
+ const base=(k)=>{let s='';const yb=200,bt=176,stack=(cx,lbl,c,tv,top,ch,th,mh)=>{let y=bt;let o='';
+   o+=PL([[cx-30,y],[cx-30,y-ch],[cx+30,y-ch],[cx+30,y]]);const cy=y-ch;o+=PL([[cx-40,cy-th],[cx-40,cy],[cx+40,cy],[cx+40,cy-th]]);const ty=cy-6;
+   o+=R(cx-12,ty-14,24,14);const my=ty-14;o+=PL([[cx-30,my-mh],[cx-30,my],[cx+30,my],[cx+30,my-mh]]);o+=T(cx,yb+18,lbl);return{o,y,cy,ty,my,mh}};
+  s+=R(30,bt,340,yb-bt)+T(200,yb-8,'BASE');
+  const A=stack(110,'ALTERNADOR',0,0,0,26,12,32),M=stack(290,'MOTOR',0,0,0,20,10,18);s+=A.o+M.o;
+  s+=T(110,A.my-A.mh-6,'mancal')+T(290,M.my-M.mh-6,'pé do motor')+T(170,A.cy-22,'coxim','gt',0,'start');
+  const D={cartAlt:()=>dV(A.cy,bt,140,156,v1('cartAlt')),cartMot:()=>dV(M.cy,bt,320,336,v1('cartMot')),travAlt:()=>dV(A.cy-12,A.cy,70,56,v1('travAlt')),
+   travMot:()=>dV(M.cy-10,M.cy,250,236,v1('travMot')),coxH:()=>dV(A.ty-14,A.ty,122,140,v1('coxH')),mancH:()=>dV(A.my-A.mh,A.my,80,64,v1('mancH')),peMotH:()=>dV(M.my-M.mh,M.my,260,244,v1('peMotH')),
+   Hb:()=>dV(bt,yb,370,384,v1('Hb'))};
+  return s+(D[k]?D[k]():'')};
+ const U={};FIELDS.forEach(g=>g[1].forEach(f=>U[f[0]]=f[3]));
+ const v1=k=>{const v=n(k);return (Number.isInteger(v)?v:String(+v.toFixed(2)).replace('.',','))+(U[k]=='pol'?'"':U[k]=='°'?'°':U[k]=='pç'?'':'')};
+ const MAP={lat:['L','Hb','Htot','hTampa','escPol','canC','canAba','canH','angC','batH','vaoW','batC','trasD','p7f','folga','vlW','vlH','vlTop','vlQ','divGerH','posG'],
+  tras:['venTop','venH','venFolga','passo','venAdQ','venAdC'],front:['colW','colH','hCol','Wcar','cabos'],top:['posAlt','d12','d23','coxAlt','coxMot','perfL','apoio'],
+  base:['cartAlt','cartMot','travAlt','travMot','coxH','mancH','peMotH']};
+ const NM={lat:'Vista lateral',tras:'Vista traseira',front:'Vista frontal (radiador)',top:'Chassi visto de cima',base:'Base em corte – apoios do motor e do alternador'};
+ const FN={lat,tras,front,top,base};
+ return k=>{const v=Object.keys(MAP).find(x=>MAP[x].includes(k));if(!v)return null;
+  return{t:NM[v],svg:`<svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ha" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#e4002b"/></marker></defs>${FN[v](k)}</svg>`}}})();
+function showHelp(k){const h=$('#help');if(!h)return;const lb=$(`label.f[data-f=${k}] span`);
+ let hit=null;if(M)for(const sh of M.sheets){const i0=sh.all.findIndex(o=>o.k==k);if(i0>=0){let i1=i0;while(i1+1<sh.all.length&&sh.all[i1+1].k==k)i1++;hit={sh,t:sh.all.slice(i0,i1+1)};break}}
+ if(hit){const cand=hit.sh.all.filter(o=>!/MOLDURA|SELO/.test(o.l)&&o.t!='t').map(o=>[o,bb([o])]).filter(([o,q])=>q.w<SW*.8&&q.h<SH*.7);
+  let b=bb(hit.t),box={x1:b.x,y1:b.y,x2:b.x+b.w,y2:b.y+b.h},m=1.2,ch=true,used=new Set();
+  while(ch){ch=false;for(const[o,q]of cand){if(used.has(o))continue;if(q.x<=box.x2+m&&q.x+q.w>=box.x1-m&&q.y<=box.y2+m&&q.y+q.h>=box.y1-m){used.add(o);if(q.w>SW*.9||q.h>SH*.9)continue;box={x1:Math.min(box.x1,q.x),y1:Math.min(box.y1,q.y),x2:Math.max(box.x2,q.x+q.w),y2:Math.max(box.y2,q.y+q.h)};ch=true}}}
+  const pad=7,x0=box.x1-pad,y0=box.y1-pad,w=box.x2-box.x1+2*pad,hh=box.y2-box.y1+2*pad;const E=hit.sh.all.map(o=>o.k==k?Object.assign({},o,{l:'ERRO'}):o);
+  h.innerHTML=`<div class="hh">${esc(lb?lb.textContent:'')}</div><div class="hv dxf"><svg viewBox="${x0.toFixed(1)} ${(SH-y0-hh).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" xmlns="http://www.w3.org/2000/svg">${svgE(E,0,'print')}</svg></div><div class="note">${esc(hit.sh.t)} · cota em vermelho</div>`;return}
+ const r=HV(k);
+ if(!r){h.innerHTML=`<div class="hh">${lb?esc(lb.textContent):''}</div><p class="note">Esse campo não é uma medida do desenho.</p>`;return}
+ h.innerHTML=`<div class="hh">${esc(lb?lb.textContent:'')}</div><div class="hv">${r.svg}</div><div class="note">${r.t} · desenho esquemático, fora de escala</div>`}
+
+{const pick=e=>{const lb=e.target.closest('label.f');if(!lb||lb.dataset.f==HCUR)return;HCUR=lb.dataset.f;$$('label.f.hl').forEach(x=>x.classList.remove('hl'));lb.classList.add('hl');showHelp(HCUR)};
+ $('#form').addEventListener('mouseover',pick);$('#form').addEventListener('focusin',pick);setTimeout(()=>showHelp(HCUR),0)}
 window.__show_bc=show;window.__test_bc={M:()=>M,makePDF,makeDXF,zip,build};
 }
 </script>
