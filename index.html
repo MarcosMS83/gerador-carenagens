@@ -717,11 +717,11 @@ function tab1(kva){if(kva<=100)return['#3/16','#3/16','#1/4'];if(kva<=300)return
 function tetoSplit(W,vao){const ca=n('canAba'),TT=ca+n('L'),bw=W+10+140,m=String(P.chT||'').split(' ')[0]||'#16',
   sh=ITE_CH.filter(c=>c.e==m&&P[c.k]!='0'),Tm=Math.max(0,...sh.map(c=>Math.max(bw<=c.w?c.l-140:0,bw<=c.l?c.w-140:0)))||2860;
  const LS=[ca,ca+40,ca+40+vao,ca+40+vao+n('batC'),ca+40+2*vao+n('batC')];
- let N=Math.max(1,Math.ceil(TT/Tm));const ok=(x)=>LS.every(l=>Math.abs(x-l)>=100);
+ let N=Math.max(1,Math.ceil(TT/Tm));const b1=ca+40+vao,b2=b1+n('batC'),alca=P.ganV!='Não';const ok=(x)=>LS.every(l=>Math.abs(x-l)>=100)&&!(alca&&x>b1-100&&x<b2+100);
  for(;N<12;N++){const S=[];let prev=0,good=true;
   for(let i=1;i<N;i++){let x=Math.round(TT*i/N);if(!ok(x)){const c=[];LS.forEach(l=>{c.push(l-100,l+100)});const cand=c.filter(v=>v>prev+200&&v<TT-200&&ok(v)&&v-prev<=Tm).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x)||a-b);if(!cand.length){good=false;break}x=cand[0]}
    if(x-prev>Tm){good=false;break}S.push(x);prev=x}
-  if(good&&TT-prev<=Tm){const Pn=[];let a=0;[...S,TT].forEach(x=>{Pn.push(x-a);a=x});return{P:Pn,S,TT,Tm,LS}}}
+  if(good&&TT-prev<=Tm){const Pn=[];let a=0;[...S,TT].forEach(x=>{Pn.push(x-a);a=x});return{P:Pn,S,TT,Tm,LS,alca}}}
  return{P:[TT],S:[],TT,Tm,LS}}
 function calc(){const W=n('Wcar'),L=n('L'),H=HH(),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
  lat=n('p7f')>0?n('p7f'):150,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=COLTOP(),c3b=H-COLTOP()-n('colH'),aletQ=Math.round(n('venH')/n('passo')),vlQa=n('vlW')>0?Math.round(n('vlH')/n('passo')):0,TS=tetoSplit(W,vao),T1=TS.P[0],T2=TS.P[TS.P.length-1];
@@ -913,7 +913,7 @@ function checksOf(D,A){const C=[...montagem(D)];if(P.ganV!='Não'){const g=n('po
  C.push({ok:n('travMot')>=40&&n('travAlt')>=40,t:`Travessas motor/alternador: altura ${f0(n('travMot'))} / ${f0(n('travAlt'))} mm (mín. 40). Chapa pela Tabela 1 para ${f0(n('kva'))} kVA: <b>${D.t1[0]}</b>; ganchos vertical ${D.t1[1]}, horizontal ${D.t1[2]}.`,short:`Tabela 1 (${f0(n('kva'))} kVA): travessas ${D.t1[0]}, gancho V ${D.t1[1]}, H ${D.t1[2]}`});
  if(n('kva')>800)C.push({ok:false,t:'Acima de 800 kVA a ITE-002 não cobre: definir com a Engenharia.',short:'Acima de 800 kVA: definir com a Engenharia'});
  
- C.push({ok:null,t:`Vão das portas = (${f0(D.L)} − 40 − ${f0(n('batC'))} − ${f0(n('trasD'))}) / 2 = <b>${f0(D.vao)} mm</b>; teto em ${D.TS.P.length} ${D.TS.P.length>1?'painéis':'painel'} ${D.TS.P.map(f0).join(' + ')} (máx. ${f0(D.TS.Tm)} por chapa; emendas a ≥ 100 mm das emendas das laterais).`,short:`Vão ${f0(D.vao)}; teto ${D.TS.P.map(f0).join(' + ')}`});
+ C.push({ok:null,t:`Vão das portas = (${f0(D.L)} − 40 − ${f0(n('batC'))} − ${f0(n('trasD'))}) / 2 = <b>${f0(D.vao)} mm</b>; teto em ${D.TS.P.length} ${D.TS.P.length>1?'painéis':'painel'} ${D.TS.P.map(f0).join(' + ')} (máx. ${f0(D.TS.Tm)} por chapa; emendas a ≥ 100 mm das emendas das laterais${D.TS.alca?'; com alça de içamento, nenhuma emenda sobre o batente central – peça 6':''}).`,short:`Vão ${f0(D.vao)}; teto ${D.TS.P.map(f0).join(' + ')}`});
  return C}
 
 /* ---------- estado e montagem ---------- */
