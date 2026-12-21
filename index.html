@@ -713,9 +713,19 @@ function skProf(o){let pts=[[0,0]],x=0,y=0;const raw=[];for(const[L,a]of o.segs)
 
 /* ---------- modelo paramétrico ---------- */
 function tab1(kva){if(kva<=100)return['#3/16','#3/16','#1/4'];if(kva<=300)return['#1/4','#3/16','#1/4'];if(kva<=549)return['#5/16','#1/4','#5/16'];if(kva<=650)return['#5/16','#1/4','#3/8'];return['#3/8','#5/16','#3/8']}
+/* teto: mínimo de painéis que cabem na chapa; emendas a ≥ 100 mm das emendas das laterais */
+function tetoSplit(W,vao){const ca=n('canAba'),TT=ca+n('L'),bw=W+10+140,m=String(P.chT||'').split(' ')[0]||'#16',
+  sh=ITE_CH.filter(c=>c.e==m&&P[c.k]!='0'),Tm=Math.max(0,...sh.map(c=>Math.max(bw<=c.w?c.l-140:0,bw<=c.l?c.w-140:0)))||2860;
+ const LS=[ca,ca+40,ca+40+vao,ca+40+vao+n('batC'),ca+40+2*vao+n('batC')];
+ let N=Math.max(1,Math.ceil(TT/Tm));const ok=(x)=>LS.every(l=>Math.abs(x-l)>=100);
+ for(;N<12;N++){const S=[];let prev=0,good=true;
+  for(let i=1;i<N;i++){let x=Math.round(TT*i/N);if(!ok(x)){const c=[];LS.forEach(l=>{c.push(l-100,l+100)});const cand=c.filter(v=>v>prev+200&&v<TT-200&&ok(v)&&v-prev<=Tm).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x)||a-b);if(!cand.length){good=false;break}x=cand[0]}
+   if(x-prev>Tm){good=false;break}S.push(x);prev=x}
+  if(good&&TT-prev<=Tm){const Pn=[];let a=0;[...S,TT].forEach(x=>{Pn.push(x-a);a=x});return{P:Pn,S,TT,Tm,LS}}}
+ return{P:[TT],S:[],TT,Tm,LS}}
 function calc(){const W=n('Wcar'),L=n('L'),H=HH(),vao=(L-40-n('batC')-n('trasD'))/2,top=n('canC')+n('canAba'),drop=H-CANH(),incl=Math.hypot(top,drop),ang=90+Math.atan2(drop,top)*180/Math.PI,
- lat=n('p7f')>0?n('p7f'):150,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=COLTOP(),c3b=H-COLTOP()-n('colH'),aletQ=Math.round(n('venH')/n('passo')),vlQa=n('vlW')>0?Math.round(n('vlH')/n('passo')):0,T1=n('canAba')+40+vao+n('batC'),T2=vao+n('trasD');
- return{W,L,H,vao,top,drop,incl,ang,lat,ven,v8b,c3t,c3b,aletQ,vlQa,T1,T2,doorW:vao-n('folga'),doorH:H-2*n('batH')-n('folga'),p2w:(W-n('colW'))/2,t1:tab1(n('kva'))}}
+ lat=n('p7f')>0?n('p7f'):150,ven=W-2*lat,v8b=H-n('venTop')-n('venH')-n('venFolga'),c3t=COLTOP(),c3b=H-COLTOP()-n('colH'),aletQ=Math.round(n('venH')/n('passo')),vlQa=n('vlW')>0?Math.round(n('vlH')/n('passo')):0,TS=tetoSplit(W,vao),T1=TS.P[0],T2=TS.P[TS.P.length-1];
+ return{W,L,H,vao,top,drop,incl,ang,lat,ven,v8b,c3t,c3b,aletQ,vlQa,T1,T2,TS,doorW:vao-n('folga'),doorH:H-2*n('batH')-n('folga'),p2w:(W-n('colW'))/2,t1:tab1(n('kva'))}}
 function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=(w,h,d,r)=>[w+2*(d+r),h+2*(d+r)];
  const G1='Carenagem – corte e dobra',G2='Teto, fundo e acabamentos',G3='Venezianas',G4='Base e içamento';
  add({id:'p1a',g:G1,pc:'PEÇA 1A',nm:'Lateral da canoa (esq.)',q:1,mat:ch,dim:`${f0(D.top)} × ${f0(CANH())}/${f0(D.H)} · dobras 40, 44 + 25`,bl:[D.top+130,D.H+130],sk:()=>skCanoa({top:D.top,H:D.H,canH:CANH(),aba:n('canAba'),incl:D.incl,angT:Math.round(D.ang)+'°',mat:ch,title:'PEÇA 1A',lines:['CANOA DA FRENTE']})});
@@ -730,7 +740,7 @@ function parts(){const D=calc(),ch=P.ch,A=[];const add=(o)=>A.push(o);const pan=
  add({id:'p8',g:G1,pc:'PEÇA 8',nm:'Encaixe da veneziana',q:2,mat:ch,dim:`${f0(D.ven)} × ${f0(D.v8b)} (baixo) / ${f0(n('venTop'))} (cima)`,bl:pan(D.ven,D.v8b,40,25),sk:()=>skPan({w:D.ven,h:D.v8b,title:'PEÇA 8',wT:f0(D.ven),hT:[f0(n('venTop')),f0(D.v8b)],dT:'40',rT:'25',rIn:1,mat:ch,lines:['1 Peça de cada altura']})});
  add({id:'p9',g:G1,pc:'PEÇA 9',nm:'Frontal da canoa',q:2,mat:ch,dim:`${f0(D.W-80)} × ${f0(CANH()/2)}`,bl:pan(D.W-80,CANH()/2,40,25),sk:()=>skPan({w:D.W-80,h:CANH()/2,title:'PEÇA 9',wT:f0(D.W-80),hT:[f0(CANH()/2)],dT:'40',rT:'25',rIn:1,mat:ch,lines:['2 Peças']})});
  add({id:'dg',g:G1,pc:'PEÇA 10',nm:'Divisória do alternador',q:1,mat:ch,dim:`${f0(D.W-10)} × ${f0(n('divGerH'))}`,bl:pan(D.W-10,n('divGerH'),40,25),sk:()=>skPan({w:D.W-10,h:n('divGerH'),title:'PEÇA 10',wT:f0(D.W-10),hT:[f0(n('divGerH'))],dT:'40',rT:'25',rIn:1,mat:ch,lines:['1 Peça']})});
- add({id:'te',g:G2,pc:'TETO',nm:'Teto (2 painéis)',q:2,mat:P.chT,dim:`${f0(D.T1)} e ${f0(D.T2)} × ${f0(D.W+10)}`,bl:[D.W+10+140,D.T1+140],sk:()=>skPan({w:D.W+10,h:D.T1,title:'TETO',wT:f0(D.W+10),hT:['1x'+f0(D.T2),'1x'+f0(D.T1)],dT:'70',ret:false,mat:'#16',lines:['TETO','CHAPA '+String(P.chT).toUpperCase()]})});
+ {const Pn=D.TS.P,grp={};Pn.forEach(v=>grp[f0(v)]=(grp[f0(v)]||0)+1);const ks=Object.keys(grp);add({id:'te',g:G2,pc:'TETO',nm:`Teto (${Pn.length} ${Pn.length>1?'painéis':'painel'})`,q:Pn.length,mat:P.chT,dim:`${Pn.map(f0).join(' + ')} × ${f0(D.W+10)}`,bl:[D.W+10+140,Math.max(...Pn)+140],sk:()=>skPan({w:D.W+10,h:Math.max(...Pn),title:'TETO',wT:f0(D.W+10),hT:ks.map(k=>grp[k]+'x'+k),dT:'70',ret:false,mat:'#16',lines:['TETO','CHAPA '+String(P.chT).toUpperCase()]})})}
  add({id:'tc',g:G2,pc:'TETO',nm:'Cantoneira do teto',q:4,mat:'#18',dim:`70 × 100 · 2x ${f0(n('canC')+10)} / 2x ${f0(D.W+10)}`,bl:[170,n('canC')+10],sk:()=>skProf({segs:[[70,90,'70'],[100,0,'100']],mat:'#18',lines:[...QC(2,f0(n('canC')+10)),...QC(2,f0(D.W+10)),'CANTONEIRA DO TETO']})});
  {const fL=D.L-2*45+40,fW=D.W-2*n('perfL')+40;add({id:'fu',g:G2,pc:'FUNDO',nm:'Fundo',q:1,mat:P.chF,dim:`${f0(fL)} × ${f0(fW)} · vão livre da base + 20 de cada lado`,bl:[fL,fW],sk:()=>skPlate({w:fL,h:fW,wT:f0(fL),hT:f0(fW),mat:P.chF,mr:60,lines:['1 Peça']})})}
  add({id:'ti',g:G2,pc:'CANOA',nm:'Tampa inferior da canoa',q:1,mat:ch,dim:`${f0(D.W-2)} · dobra ${f0(Math.round(D.incl-12))} + 50 a ${Math.round(D.ang)}°`,bl:[D.W-2,Math.round(D.incl-12)+50],sk:()=>skProf({segs:[[50,-(180-D.ang),'50'],[Math.round(D.incl-12),0,f0(Math.round(D.incl-12))]],angT:[1,Math.round(D.ang)+' graus'],mat:ch,lines:[...QC(1,f0(D.W-2)),'TAMPA INFERIOR DA CANOA']})});
@@ -799,7 +809,7 @@ function viewSheet(D,checks){const e=[];const Hb=n('Hb'),H=D.H,L=D.L,top=D.top,c
   Ln(e,x1+nx*.8,y1+ny*.8,a1[0]+nx,a1[1]+ny,'COTA');Ln(e,x2+nx*.8,y2+ny*.8,a2[0]+nx,a2[1]+ny,'COTA');Ln(e,a1[0],a1[1],a2[0],a2[1],'COTA');arw(e,a1[0],a1[1],ang+Math.PI);arw(e,a2[0],a2[1],ang);
   Tx(e,(a1[0]+a2[0])/2+nx*1.4,(a1[1]+a2[1])/2+ny*1.4,f0(D.incl),1.8,{r:ang*180/Math.PI,l:'COTA'});for(let i=i0;i<e.length;i++)e[i].k='angC'}
  Tx(e,X(top*.4),Y(yb+(yt-CANH()-yb)*.35),Math.round(D.ang)+'°',1.8,{l:'COTA'});
- K('canAba')&&dimH(e,X(canC),X(top+L),Y(yt+150),Y(yt)+8,f0(L+n('canAba')));dimH(e,X(canC),X(D.T1+canC),Y(yt),Y(yt)+4,f0(D.T1),1.5);dimH(e,X(D.T1+canC),X(top+L),Y(yt),Y(yt)+4,f0(D.T2),1.5);
+ K('canAba')&&dimH(e,X(canC),X(top+L),Y(yt+150),Y(yt)+8,f0(L+n('canAba')));{let a=0;D.TS.P.forEach(v=>{dimH(e,X(canC+a),X(canC+a+v),Y(yt),Y(yt)+4,f0(v),1.5);a+=v});D.TS.S.forEach(x=>Ln(e,X(canC+x),Y(yt),X(canC+x),Y(yt)-3,'EIXO'))}
  K('canC')&&dimH(e,X(0),X(canC),Y(yt),Y(yt)+4,f0(canC),1.6);
   K('canH')&&dimV(e,Y(yt-CANH()),Y(yt),X(0),X(0)-4,f0(CANH()));
  K('Htot')&&dimV(e,Y(yb),Y(yt),X(top+L),X(top+L)+4,f0(H));K('Htot')&&dimV(e,Y(0),Y(yt),X(top+L),X(top+L)+9,f0(H+Hb)+' TOTAL',1.6);K('Hb')&&dimV(e,Y(0),Y(yb),X(top+L),X(top+L)+4,f0(Hb),1.5);
@@ -903,7 +913,7 @@ function checksOf(D,A){const C=[...montagem(D)];if(P.ganV!='Não'){const g=n('po
  C.push({ok:n('travMot')>=40&&n('travAlt')>=40,t:`Travessas motor/alternador: altura ${f0(n('travMot'))} / ${f0(n('travAlt'))} mm (mín. 40). Chapa pela Tabela 1 para ${f0(n('kva'))} kVA: <b>${D.t1[0]}</b>; ganchos vertical ${D.t1[1]}, horizontal ${D.t1[2]}.`,short:`Tabela 1 (${f0(n('kva'))} kVA): travessas ${D.t1[0]}, gancho V ${D.t1[1]}, H ${D.t1[2]}`});
  if(n('kva')>800)C.push({ok:false,t:'Acima de 800 kVA a ITE-002 não cobre: definir com a Engenharia.',short:'Acima de 800 kVA: definir com a Engenharia'});
  
- C.push({ok:null,t:`Vão das portas = (${f0(D.L)} − 40 − ${f0(n('batC'))} − ${f0(n('trasD'))}) / 2 = <b>${f0(D.vao)} mm</b>; teto em 2 painéis ${f0(D.T1)} + ${f0(D.T2)}.`,short:`Vão ${f0(D.vao)}; teto ${f0(D.T1)} + ${f0(D.T2)}`});
+ C.push({ok:null,t:`Vão das portas = (${f0(D.L)} − 40 − ${f0(n('batC'))} − ${f0(n('trasD'))}) / 2 = <b>${f0(D.vao)} mm</b>; teto em ${D.TS.P.length} ${D.TS.P.length>1?'painéis':'painel'} ${D.TS.P.map(f0).join(' + ')} (máx. ${f0(D.TS.Tm)} por chapa; emendas a ≥ 100 mm das emendas das laterais).`,short:`Vão ${f0(D.vao)}; teto ${D.TS.P.map(f0).join(' + ')}`});
  return C}
 
 /* ---------- estado e montagem ---------- */
